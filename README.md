@@ -22,13 +22,15 @@ Lighthouse (production build, localhost): **Performance 93–100 · Accessibilit
 Requirements: **Node.js 20+** (22 recommended) and npm.
 
 ```bash
-git clone https://github.com/<you>/swipecart.git
-cd swipecart
-cp .env.example .env          # then set AUTH_SECRET to any long random string
-npm install                   # also runs `prisma generate`
-npm run setup                 # applies all migrations + loads demo data
-npm run dev                   # http://localhost:3000
+git clone https://github.com/avdheshd24/swipecart-new.git
+cd swipecart-new
+npm install        # also creates .env (with a random AUTH_SECRET) if it's missing
+npm run dev        # first run creates the database + demo data → http://localhost:3000
 ```
+
+`.env` and the SQLite database are created automatically on first run, so there is no manual step. To start over with fresh demo data, run `npm run db:reset`.
+
+> Seeing **"Environment variable not found: DATABASE_URL"**? You are on an older copy without the auto-setup. Run `copy .env.example .env` (Windows) or `cp .env.example .env` (Mac/Linux), then `npm run setup`.
 
 Demo logins:
 

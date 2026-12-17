@@ -13,12 +13,15 @@
     "db:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate",
+    "postinstall": "node scripts/ensure-env.mjs && prisma generate",
     "assets": "tsx scripts/generate-assets.ts",
     "typecheck": "tsc --noEmit",
     "android:sync": "cap sync android && tsx scripts/android-icons.ts",
     "android:open": "cap open android",
-    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "predev": "node scripts/ensure-env.mjs --db",
+    "prebuild": "node scripts/ensure-env.mjs",
+    "presetup": "node scripts/ensure-env.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
