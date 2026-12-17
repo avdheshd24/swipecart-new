@@ -11,7 +11,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, nextjs-v2]
     paths:
       - "android/**"
       - "capacitor.config.ts"
