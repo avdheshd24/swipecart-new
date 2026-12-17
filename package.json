@@ -13,7 +13,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
-    "postinstall": "node scripts/ensure-env.mjs && prisma generate",
+    "postinstall": "node scripts/postinstall.mjs",
     "assets": "tsx scripts/generate-assets.ts",
     "typecheck": "tsc --noEmit",
     "android:sync": "cap sync android && tsx scripts/android-icons.ts",
