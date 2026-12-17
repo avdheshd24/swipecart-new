@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Swipecart</string>
+    <string name="title_activity_main">Swipecart</string>
+    <string name="package_name">in.swipecart.app</string>
+    <string name="custom_url_scheme">in.swipecart.app</string>
+</resources>
