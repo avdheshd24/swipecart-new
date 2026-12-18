@@ -1,14 +1,11 @@
 import localFont from "next/font/local";
 
-// Self-hosted Poppins (no third-party font request, preloaded, zero layout shift).
-export const poppins = localFont({
-  src: [
-    { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2", weight: "400" },
-    { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2", weight: "500" },
-    { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2", weight: "600" },
-    { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2", weight: "700" },
-  ],
+// Self-hosted Montserrat (Swipecart's brand font): one variable file for all weights,
+// preloaded, no third-party font request, zero layout shift.
+export const brandFont = localFont({
+  src: [{ path: "../../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2", weight: "300 800", style: "normal" }],
   display: "swap",
-  variable: "--font-poppins",
+  variable: "--font-brand",
   fallback: ["system-ui", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });

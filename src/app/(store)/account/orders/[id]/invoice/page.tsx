@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Logo from "@/components/Logo";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { fmtDate, inr, parseJSON } from "@/lib/utils";
@@ -14,7 +15,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
   return (
     <div className="card mx-auto max-w-3xl p-8 text-sm print:border-0 print:shadow-none">
       <div className="flex items-start justify-between">
-        <div><p className="text-2xl font-bold">swipe<span className="text-brand-600">cart</span></p><p className="text-zinc-500">Swipecart.in · GSTIN: 07XXXXX0000X1Z5</p></div>
+        <div><Logo className="h-10 w-auto" /><p className="text-zinc-500">Swipecart.in · GSTIN: 07XXXXX0000X1Z5</p></div>
         <div className="text-right"><p className="text-lg font-bold">TAX INVOICE</p><p>Invoice #: INV-{o.orderNumber.slice(2)}</p><p>Date: {fmtDate(o.createdAt)}</p></div>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-6">

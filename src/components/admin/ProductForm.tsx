@@ -10,7 +10,7 @@ import { toast } from "@/components/Toast";
 import ImageUploader from "./ImageUploader";
 import Img from "@/components/Img";
 
-type V = { id?: string; sku: string; color: string; colorHex: string; size: string; stock: number; priceDelta: number };
+type V = { id?: string; sku: string; color: string; colorHex: string; image?: string; size: string; stock: number; priceDelta: number };
 type P = {
   id?: string; name: string; slug: string; description: string; brand: string; price: number; mrp: number; categoryId: string;
   mockup: string; images: string[]; tags: string; highlights: string[]; specs: Record<string, string>;
@@ -95,7 +95,7 @@ export default function ProductForm({ initial, categories, addOns }: { initial?:
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-zinc-500"><tr><th className="pb-2">SKU</th><th>Colour</th><th>Hex</th><th>Size</th><th>Stock</th><th>+ Price</th><th /></tr></thead>
+                <thead className="text-left text-xs text-zinc-500"><tr><th className="pb-2">SKU</th><th>Colour</th><th>Hex</th><th>Photo URL</th><th>Size</th><th>Stock</th><th>+ Price</th><th /></tr></thead>
                 <tbody>
                   {p.variants.map((v, i) => {
                     const upd = (k: keyof V, val: string | number) => set("variants", p.variants.map((x, j) => (j === i ? { ...x, [k]: val } : x)));
@@ -104,6 +104,7 @@ export default function ProductForm({ initial, categories, addOns }: { initial?:
                         <td className="pr-1"><input value={v.sku} onChange={(e) => upd("sku", e.target.value)} className="input py-1.5 font-mono text-xs" /></td>
                         <td className="pr-1"><input value={v.color} onChange={(e) => upd("color", e.target.value)} className="input py-1.5" /></td>
                         <td className="pr-1"><input type="color" value={v.colorHex || "#ffffff"} onChange={(e) => upd("colorHex", e.target.value)} className="h-9 w-12 rounded border" /></td>
+                        <td className="pr-1"><input value={v.image ?? ""} onChange={(e) => upd("image", e.target.value)} placeholder="optional — copy from Photos" title="Photo shown when this colour is selected" className="input w-40 py-1.5 text-xs" /></td>
                         <td className="pr-1"><input value={v.size} onChange={(e) => upd("size", e.target.value)} className="input w-24 py-1.5" /></td>
                         <td className="pr-1"><input type="number" value={v.stock} onChange={(e) => upd("stock", Number(e.target.value))} className={`input w-20 py-1.5 ${v.stock === 0 ? "border-rose-300" : ""}`} /></td>
                         <td className="pr-1"><input type="number" value={v.priceDelta} onChange={(e) => upd("priceDelta", Number(e.target.value))} className="input w-20 py-1.5" /></td>

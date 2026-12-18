@@ -4,17 +4,18 @@
  */
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { mockupSVG, type MockupType } from "../src/lib/mockup";
 
-const BRAND = "#e11d48";
+const BRAND = "#2255ee";
 const out = (p: string) => `public/${p}`;
 
-const logo = (size: number, pad = 0) => {
-  const r = size * 0.22, inner = size - pad * 2;
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
-    <rect width="${size}" height="${size}" rx="${pad ? 0 : r}" fill="${BRAND}"/>
-    <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700"
-      font-size="${inner * 0.62}" fill="#fff">S</text></svg>`);
+// App icon = the Swipecart "S + bag" mark on white (maskable variant keeps a safe-zone margin).
+const ICON_SVG = readFileSync("public/icon-logo.svg");
+const logo = async (size: number, pad = 0) => {
+  const inner = Math.round((size - pad * 2) * 0.8);
+  const mark = await sharp(ICON_SVG).resize(inner, inner, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background: "#ffffff" } }).composite([{ input: mark, gravity: "center" }]).png().toBuffer();
 };
 
 const svgImg = (type: MockupType, color: string, size: number) =>
@@ -33,25 +34,22 @@ async function banner(file: string, title: string, sub: string, from: string, to
 async function main() {
   await mkdir(out("icons"), { recursive: true });
   await mkdir(out("images/banners"), { recursive: true });
-  for (const s of [192, 512]) await sharp(logo(s)).png().toFile(out(`icons/icon-${s}.png`));
-  await sharp(logo(512, 80)).png().toFile(out("icons/maskable-512.png"));
-  await sharp(logo(180)).png().toFile(out("icons/apple-touch-icon.png"));
-  await sharp(logo(48)).png().toFile(out("icons/favicon-48.png"));
-  // Open Graph / social share image 1200x630
+  for (const s of [192, 512]) await sharp(await logo(s)).toFile(out(`icons/icon-${s}.png`));
+  await sharp(await logo(512, 70)).toFile(out("icons/maskable-512.png"));
+  await sharp(await logo(180, 10)).toFile(out("icons/apple-touch-icon.png"));
+  await sharp(await logo(48)).toFile(out("icons/favicon-48.png"));
+  // Open Graph / social share image 1200x630: logo, tagline and real product photos
   const og = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f2"/><stop offset="1" stop-color="#ede9fe"/></linearGradient></defs>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3ff"/><stop offset="1" stop-color="#fff9e6"/></linearGradient></defs>
     <rect width="1200" height="630" fill="url(#g)"/>
-    <rect x="80" y="90" width="90" height="90" rx="20" fill="${BRAND}"/><text x="125" y="150" text-anchor="middle" font-family="DejaVu Sans" font-weight="700" font-size="58" fill="#fff">S</text>
-    <text x="190" y="155" font-family="DejaVu Sans" font-weight="700" font-size="64" fill="#18181b">swipe<tspan fill="${BRAND}">cart</tspan></text>
-    <text x="80" y="300" font-family="DejaVu Sans" font-weight="700" font-size="60" fill="#18181b">Personalised gifts &amp;</text>
-    <text x="80" y="375" font-family="DejaVu Sans" font-weight="700" font-size="60" fill="#18181b">custom apparel</text>
-    <text x="80" y="450" font-family="DejaVu Sans" font-size="30" fill="#52525b">Add a name or photo · Live preview · Delivered across India</text></svg>`);
-  const tee = await svgImg("tshirt", BRAND, 380);
-  await sharp(og).composite([{ input: tee, left: 780, top: 180 }]).png().toFile(out("og-image.png"));
+    <text x="70" y="330" font-family="DejaVu Sans" font-weight="700" font-size="54" fill="#0f172a">Personalised gifts</text>
+    <text x="70" y="398" font-family="DejaVu Sans" font-weight="700" font-size="54" fill="#2255ee">with your name</text>
+    <text x="70" y="460" font-family="DejaVu Sans" font-size="26" fill="#475569">Wallets · Bags · Bottles · Combos</text></svg>`);
+  const ogLogo = await sharp("public/logo.svg").resize(460).png().toBuffer();
+  const tile = (f: string) => sharp(f).resize(260, 260, { fit: "cover" }).png().toBuffer();
+  const photos = await Promise.all(["wallet-classic-tan", "sling-envelope-pink", "tumbler-890-black", "wallet-croco-black"].map((n) => tile(`public/images/demo/products/${n}.webp`)));
+  await sharp(og).composite([{ input: ogLogo, left: 64, top: 90 }, ...photos.map((input, i) => ({ input, left: 640 + (i % 2) * 275, top: 45 + Math.floor(i / 2) * 275 }))]).jpeg({ quality: 82, mozjpeg: true }).toFile(out("og-image.jpg"));
 
-  await banner("images/banners/custom-tees.webp", "Your name. Your tee.", "Custom printed t-shirts &amp; hoodies from ₹449", "#e11d48", "#7c3aed", [["tshirt", "#ffffff"], ["hoodie", "#18181b"]]);
-  await banner("images/banners/photo-gifts.webp", "Gifts that say it all", "Photo mugs, cushions &amp; frames — made with love", "#0f766e", "#1e3a8a", [["mug", "#ffffff"], ["cushion", "#f9a8d4"]]);
-  await banner("images/banners/corporate.webp", "Corporate gifting", "Bulk orders with your logo — get a quote today", "#18181b", "#52525b", [["bottle", "#1e3a8a"], ["tote", "#e7d7b8"]]);
   console.log("✔ assets generated");
 }
 main();

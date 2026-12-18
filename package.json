@@ -27,6 +27,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
     "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/dancing-script": "^5.3.1",
     "@fontsource/pacifico": "^5.3.1",

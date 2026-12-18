@@ -43,6 +43,23 @@ if (process.argv.includes("--db")) {
     if (!existsSync(dbFile)) {
       console.log("• First run: creating the local database with demo data…");
       execSync("npm run setup", { stdio: "inherit" });
+    } else {
+      // Apply any new migrations that came with `git pull`, then fill an empty catalogue with demo data.
+      try {
+        const out = execSync("npx prisma migrate deploy", { stdio: "pipe" }).toString();
+        if (/Applying migration/.test(out)) console.log("✔ Database updated with the latest migrations");
+      } catch (e) {
+        console.warn("⚠ Could not apply migrations automatically. Run: npm run db:reset\n", String(e.stderr || e.message).slice(0, 400));
+      }
+      try {
+        const count = execSync(`node -e "const {PrismaClient}=require('@prisma/client');const d=new PrismaClient();d.product.count().then(n=>{console.log(n);return d.$disconnect()}).catch(()=>console.log(-1))"`, { stdio: "pipe" }).toString().trim();
+        if (count === "0") {
+          console.log("• The catalogue is empty — adding demo products, customers and orders…");
+          execSync("npm run db:seed", { stdio: "inherit" });
+        }
+      } catch {
+        /* ignore — the app will still start */
+      }
     }
   }
 }

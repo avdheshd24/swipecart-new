@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: Params) {
         id: p.id, slug: p.slug, name: p.name, brand: p.brand, price: p.price, mrp: p.mrp, rating: p.rating, reviewCount: p.reviewCount,
         mockup: p.mockup, images, customizable: p.customizable, soldCount: p.soldCount, isNew: isNewProduct(p),
         customization: parseJSON<CustomizationConfig>(p.customization, {}),
-        variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, color: v.color, colorHex: v.colorHex, size: v.size, stock: v.stock, priceDelta: v.priceDelta })),
+        variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, color: v.color, colorHex: v.colorHex, image: v.image, size: v.size, stock: v.stock, priceDelta: v.priceDelta })),
         card: toCard({ ...p, category: p.category }),
         addOns: addOns.map((a) => ({ id: a.id, name: a.name, price: a.price, description: a.description, image: a.image })),
       }} />

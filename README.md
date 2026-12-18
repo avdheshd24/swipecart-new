@@ -1,11 +1,11 @@
 # Swipecart — Personalised Gifts & Custom Apparel Store
 
-Full-stack e-commerce platform for **Swipecart.in**: custom t-shirts, photo mugs, frames, cushions and corporate gifts, with a live design preview, add-ons, referral wallet, enquiries, order tracking, first-party traffic analytics, a PWA and an Android app.
+Full-stack e-commerce platform for **Swipecart.in**: personalised wallets with name plate & charm, sling bags, keychains, engraved bottles, combos and corporate gifts, with a live design preview, add-ons, referral wallet, enquiries, order tracking, first-party traffic analytics, a PWA and an Android app.
 
 | Layer | Technology |
 |---|---|
 | Framework | **Next.js 15** (App Router, Server Components, Server Actions, ISR) · **React 19** · **TypeScript** |
-| Styling | **Tailwind CSS v4** · self-hosted Poppins font |
+| Styling | **Tailwind CSS v4** · self-hosted Montserrat (brand) + Playfair / Dancing Script / Pacifico / Bebas Neue for name previews |
 | Database | **Prisma ORM** with migrations — SQLite locally, PostgreSQL/MySQL in production |
 | Auth | Signed JWT in an httpOnly cookie (jose) + bcrypt password hashes |
 | Images | **sharp** (uploads → WebP, EXIF stripped) + `next/image` (AVIF/WebP, responsive `srcset`) |
@@ -13,7 +13,15 @@ Full-stack e-commerce platform for **Swipecart.in**: custom t-shirts, photo mugs
 | State | Zustand (cart, compare, recently viewed — persisted in the browser) |
 | PWA / App | Web manifest + service worker · **Capacitor 7** Android app (APK via GitHub Actions) |
 
-Lighthouse (production build, localhost): **Performance 93–100 · Accessibility 100 · Best practices 100 · SEO 100**. Scores were measured on home, category, shop and product pages, mobile and desktop.
+Lighthouse (production build, localhost): **Performance 90–100 · Accessibility 100 · Best practices 100 · SEO 100**. Scores were measured on home, category, shop and product pages, mobile and desktop.
+
+### Screenshots (demo data)
+
+| Home | Product (name plate + charm) | My orders (demo account) |
+|---|---|---|
+| ![Home](docs/screenshots/home-top.jpg) | ![Product](docs/screenshots/pdp.jpg) | ![Orders](docs/screenshots/account-orders.jpg) |
+| **Admin dashboard** | **Category** | **Mobile** |
+| ![Admin](docs/screenshots/admin.jpg) | ![Category](docs/screenshots/category.jpg) | ![Mobile](docs/screenshots/home-mobile.jpg) |
 
 ---
 
@@ -37,9 +45,11 @@ Demo logins:
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@swipecart.in | admin123 |
-| Customer (has wallet balance & referral code `AARAV100`) | demo@swipecart.in | demo123 |
+| Customer — 7 orders in every status (placed → delivered, cancelled), wishlist, wallet ₹250, referral code `AARAV100` | demo@swipecart.in | demo123 |
 
-Coupons to try: `WELCOME10`, `FLAT100` (min ₹999), `GIFT20`, `FREESHIP`.
+Coupons to try: `WELCOME10`, `FLAT100` (min ₹999), `COMBO20` (min ₹1499), `FREESHIP`.
+
+**Demo data** (`npm run db:seed`, also added automatically when the catalogue is empty): 41 real Swipecart products with per-colour photos, 16 categories, 13 customers, ~47 orders over 30 days, reviews, testimonials, banners, add-ons, coupons, enquiries, newsletter and 30 days of traffic. Everything can be edited or deleted from `/admin`.
 
 ### Database commands
 

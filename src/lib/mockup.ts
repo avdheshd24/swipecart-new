@@ -96,13 +96,13 @@ export function mockupURL(type: string, color?: string | null) {
 
 /** Main image for a product (optionally for a color). */
 export function productImage(
-  p: { images: string; mockup: string | null; variants?: { colorHex: string | null }[] },
+  p: { images: string; mockup: string | null; variants?: { colorHex: string | null; image?: string | null }[] },
   colorHex?: string | null,
 ) {
   let imgs: string[] = [];
   try { imgs = JSON.parse(p.images); } catch {}
   if (p.mockup) return mockupURL(p.mockup, colorHex ?? p.variants?.find((v) => v.colorHex)?.colorHex);
-  return imgs[0] || "/placeholder.svg";
+  return imgs[0] || p.variants?.find((v) => v.image)?.image || "/placeholder.svg";
 }
 
 export function productGallery(

@@ -30,9 +30,12 @@ export async function priceLines(lines: InLine[]) {
     if (stock < qty) { errors.push(`${p.name}${v?.size ? ` (${v.size})` : ""}: only ${stock} left`); continue; }
     const cfg = parseJSON<CustomizationConfig>(p.customization, {});
     const c = p.customizable ? l.customization : null;
-    const isCustom = !!(c && (c.text || c.photo));
+    const isCustom = !!(c && (c.text || c.photo || c.charm));
     if (c?.text && cfg.text?.maxLength && c.text.length > cfg.text.maxLength) {
       errors.push(`${p.name}: text too long`); continue;
+    }
+    if (c?.charm != null && (!cfg.charm?.enabled || !Number.isInteger(c.charm) || c.charm < 1 || c.charm > cfg.charm.count)) {
+      errors.push(`${p.name}: please choose a valid charm`); continue;
     }
     // Add-ons must be active and either global or linked to this product.
     const picked: AddOnPick[] = [];
@@ -45,7 +48,7 @@ export async function priceLines(lines: InLine[]) {
     out.push({
       product: p, variant: v, quantity: qty, unitPrice: unit, addOns: picked,
       customization: isCustom ? c : null,
-      image: productImage(p, v?.colorHex),
+      image: v?.image || productImage(p, v?.colorHex),
     });
   }
   const subtotal = out.reduce((a, l) => a + l.unitPrice * l.quantity, 0);

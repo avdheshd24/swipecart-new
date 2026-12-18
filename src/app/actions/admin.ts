@@ -19,6 +19,7 @@ const VariantSchema = z.object({
   sku: z.string().trim().min(1, "Every variant needs a SKU"),
   color: z.string().trim().optional().nullable(),
   colorHex: z.string().trim().optional().nullable(),
+  image: z.string().trim().optional().nullable(),
   size: z.string().trim().optional().nullable(),
   stock: z.coerce.number().int().min(0),
   priceDelta: z.coerce.number().int().default(0),
@@ -76,7 +77,7 @@ export async function saveProduct(input: unknown): Promise<{ ok: true; id: strin
       const keep = d.variants.filter((v) => v.id).map((v) => v.id!);
       await tx.variant.deleteMany({ where: { productId: p.id, id: { notIn: keep } } });
       for (const v of d.variants) {
-        const vd = { sku: v.sku, color: v.color || null, colorHex: v.colorHex || null, size: v.size || null, stock: v.stock, priceDelta: v.priceDelta };
+        const vd = { sku: v.sku, color: v.color || null, colorHex: v.colorHex || null, image: v.image || null, size: v.size || null, stock: v.stock, priceDelta: v.priceDelta };
         if (v.id) await tx.variant.update({ where: { id: v.id }, data: vd });
         else await tx.variant.create({ data: { ...vd, productId: p.id } });
       }
@@ -223,6 +224,7 @@ export async function saveBanner(fd: FormData) {
   const data = {
     title, image, subtitle: String(fd.get("subtitle") || "") || null, link: String(fd.get("link") || "/shop"),
     ctaText: String(fd.get("ctaText") || "Shop now"), sortOrder: Number(fd.get("sortOrder") || 0), isActive: fd.get("isActive") === "on",
+    textOverlay: fd.get("textOverlay") === "on",
   };
   if (id) await db.banner.update({ where: { id }, data }); else await db.banner.create({ data });
   revalidatePath("/");
@@ -231,6 +233,28 @@ export async function deleteBanner(id: string) {
   await admin();
   await db.banner.delete({ where: { id } });
   revalidatePath("/");
+}
+
+// ---------- Testimonials ----------
+export async function saveTestimonial(fd: FormData) {
+  await admin();
+  const id = String(fd.get("id") || "");
+  const name = String(fd.get("name") || "").trim();
+  const text = String(fd.get("text") || "").trim();
+  if (!name || !text) return;
+  const data = {
+    name, text, city: String(fd.get("city") || "").trim() || null, image: String(fd.get("image") || "") || null,
+    rating: Math.min(5, Math.max(1, Number(fd.get("rating") || 5))), sortOrder: Number(fd.get("sortOrder") || 0), isActive: fd.get("isActive") === "on",
+  };
+  if (id) await db.testimonial.update({ where: { id }, data }); else await db.testimonial.create({ data });
+  revalidatePath("/");
+  revalidatePath("/admin/testimonials");
+}
+export async function deleteTestimonial(id: string) {
+  await admin();
+  await db.testimonial.delete({ where: { id } });
+  revalidatePath("/");
+  revalidatePath("/admin/testimonials");
 }
 
 // ---------- Enquiries ----------

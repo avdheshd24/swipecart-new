@@ -22,7 +22,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
         highlights: parseJSON(p.highlights, []), specs: parseJSON(p.specs, {}), isFeatured: p.isFeatured, isNew: p.isNew, isActive: p.isActive,
         metaTitle: p.metaTitle ?? "", metaDescription: p.metaDescription ?? "", addOnIds: p.addOns.map((a) => a.id),
         customizable: p.customizable, customization: parseJSON(p.customization, {}),
-        variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, color: v.color ?? "", colorHex: v.colorHex ?? "#ffffff", size: v.size ?? "", stock: v.stock, priceDelta: v.priceDelta })),
+        variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, color: v.color ?? "", colorHex: v.colorHex ?? "#ffffff", image: v.image ?? "", size: v.size ?? "", stock: v.stock, priceDelta: v.priceDelta })),
       }}
     />
   );

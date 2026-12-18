@@ -1,5 +1,6 @@
 "use client";
 import { useSettings } from "./SettingsProvider";
+import Logo from "./Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -36,10 +37,7 @@ export default function Header({ menu }: { menu: MenuItem[] }) {
       </div>
       <div className="container-x flex h-16 items-center gap-3">
         <button className="lg:hidden" onClick={() => setMobile(true)} aria-label="Menu"><Menu /></button>
-        <Link href="/" className="flex items-center gap-1 text-2xl font-bold tracking-tight">
-          <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-base text-white">S</span>
-          <span>swipe<span className="text-brand-600">cart</span></span>
-        </Link>
+        <Link href="/" aria-label="Swipecart home" className="shrink-0"><Logo className="h-9 w-auto sm:h-10" priority /></Link>
 
         <button onClick={() => setLocOpen(true)} className="ml-2 hidden items-center gap-1.5 rounded-lg px-2 py-1 text-left hover:bg-zinc-100 md:flex">
           <MapPin className="size-4 text-brand-600" />

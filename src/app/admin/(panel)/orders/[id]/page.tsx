@@ -37,6 +37,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                         <p className="mb-1 text-xs font-bold uppercase text-violet-700">Personalisation — print this</p>
                         {c.text && <p>Text: <b style={{ fontFamily: `'${c.font}'`, color: c.textColor }} className="text-lg">{c.text}</b></p>}
                         {c.font && <p className="text-xs">Font: {c.font} · Colour: <span className="inline-block size-3 rounded-full align-middle" style={{ background: c.textColor }} /> {c.textColor}</p>}
+                        {c.charm && <p className="mt-1 text-sm">Charm: <b className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">#{c.charm}</b></p>}
                         {c.photo && <a href={c.photo} target="_blank" className="mt-2 inline-block"><span className="relative block shrink-0 overflow-hidden size-28 rounded border bg-white"><Img src={c.photo} alt="Customer upload" sizes="224px" fit="contain" /></span><span className="block text-xs text-violet-700 underline">Download original</span></a>}
                       </div>
                     )}

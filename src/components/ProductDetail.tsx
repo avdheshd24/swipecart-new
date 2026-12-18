@@ -15,7 +15,7 @@ import Img from "./Img";
 import EnquiryModal from "./EnquiryModal";
 import "./custom-fonts";
 
-type Variant = { id: string; sku: string; color: string | null; colorHex: string | null; size: string | null; stock: number; priceDelta: number };
+type Variant = { id: string; sku: string; color: string | null; colorHex: string | null; image?: string | null; size: string | null; stock: number; priceDelta: number };
 export type PD = {
   id: string; slug: string; name: string; brand: string | null; price: number; mrp: number;
   rating: number; reviewCount: number; mockup: string | null; images: string[];
@@ -55,6 +55,7 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
   const [font, setFont] = useState(cfg.text?.fonts?.[0] ?? "Poppins");
   const [textColor, setTextColor] = useState(cfg.text?.colors?.[0] ?? "#18181b");
   const [photo, setPhoto] = useState<string | null>(null);
+  const [charm, setCharm] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState<string[]>([]);
@@ -66,14 +67,18 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
 
   const variant = p.variants.find((v) => (v.color ?? null) === color && (v.size ?? null) === (sizes.length ? size : v.size ?? null)) ?? null;
   const colorHex = colors.find((c) => c.name === color)?.hex ?? "#ffffff";
-  const isCustom = p.customizable && custOn && (!!text.trim() || !!photo);
+  const isCustom = p.customizable && custOn && (!!text.trim() || !!photo || !!charm);
   const unit = p.price + (variant?.priceDelta ?? 0) + (isCustom ? cfg.extraPrice ?? 0 : 0) + addOnTotal;
   const mrp = p.mrp + (variant?.priceDelta ?? 0) + addOnTotal;
   const stock = variant?.stock ?? 0;
   const sizeStock = (s: string) => p.variants.find((v) => v.color === color && v.size === s)?.stock ?? 0;
   const colorStock = (c: string) => p.variants.filter((v) => v.color === c).reduce((a, b) => a + b.stock, 0);
 
-  const gallery = p.mockup ? [mockupURL(p.mockup, colorHex), ...p.images] : p.images.length ? p.images : ["/placeholder.svg"];
+  // A colour can have its own photo: show it first when that colour is selected.
+  const colorImage = p.variants.find((v) => v.color === color && v.image)?.image ?? null;
+  const baseImages = colorImage ? [colorImage, ...p.images.filter((i) => i !== colorImage)] : p.images;
+  const gallery = p.mockup ? [mockupURL(p.mockup, colorHex), ...p.images] : baseImages.length ? baseImages : ["/placeholder.svg"];
+  const plate = !p.mockup && cfg.nameplate && custOn && imgIdx === 0 && (!!text.trim() || !!charm);
   const showPreview = p.mockup && imgIdx === 0;
   const area = p.mockup ? PRINT_AREA[p.mockup as MockupType] : null;
 
@@ -99,12 +104,12 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
   function buildItem() {
     if (sizes.length && !size) { setSizeErr(true); toast("Please select a size", "err"); return null; }
     if (!variant || stock < 1) { toast("This option is out of stock", "err"); return null; }
-    const customization: CustomizationValue | null = isCustom ? { text: text.trim() || undefined, font, textColor, photo: photo ?? undefined } : null;
+    const customization: CustomizationValue | null = isCustom ? { text: text.trim() || undefined, font, textColor, photo: photo ?? undefined, charm: charm ?? undefined } : null;
     const addOns = chosenAddOns.map(({ id, name, price }) => ({ id, name, price }));
     const key = [p.id, variant.id, customization ? JSON.stringify(customization) : "", addOns.map((a) => a.id).sort().join(",")].join("|");
     return {
       key, productId: p.id, variantId: variant.id, slug: p.slug, name: p.name,
-      image: p.mockup ? mockupURL(p.mockup, colorHex) : gallery[0],
+      image: p.mockup ? mockupURL(p.mockup, colorHex) : colorImage ?? gallery[0],
       color: variant.color, size: variant.size, unitPrice: unit, mrp, quantity: qty, maxStock: stock, customization, addOns,
     };
   }
@@ -119,6 +124,15 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
         <div className="relative aspect-square overflow-hidden rounded-2xl border bg-zinc-100">
           <Img src={gallery[imgIdx] ?? gallery[0]} alt={`${p.name}${color ? ` — ${color}` : ""}`} fit="contain" priority sizes="(min-width:1024px) 600px, 100vw" />
           {p.isNew && <span className="absolute left-3 top-3 rounded bg-emerald-700 px-2 py-0.5 text-xs font-bold uppercase text-white">New</span>}
+          {plate && (
+            <div className="absolute inset-x-0 bottom-4 flex flex-col items-center gap-1 px-4">
+              <span className="rounded-full bg-black/70 px-3 py-0.5 text-[11px] font-medium text-white">Your personalisation preview</span>
+              <div className="flex max-w-full items-center gap-2 rounded-md border border-amber-700/40 bg-gradient-to-b from-[#f6dd8c] via-[#d4a43a] to-[#b07d1c] px-4 py-2 shadow-lg">
+                {charm && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-900/80 text-[11px] font-bold text-amber-100" title="Charm number">#{charm}</span>}
+                {text.trim() && <span style={{ fontFamily: `'${font}'` }} className="truncate text-xl font-semibold text-amber-950 drop-shadow-[0_1px_0_rgba(255,255,255,.4)]">{text}</span>}
+              </div>
+            </div>
+          )}
           {showPreview && area && custOn && (text || photo) && (
             <div
               className={cn("absolute flex flex-col items-center justify-center gap-1 overflow-hidden [container-type:size]", area.round && "rounded-full")}
@@ -248,6 +262,25 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
                     )}
                   </div>
                 )}
+                {cfg.charm?.enabled && (
+                  <div>
+                    <label htmlFor="charm" className="label">{cfg.charm.label ?? "Choose a charm"} <span className="font-normal text-zinc-500">(optional)</span></label>
+                    <div className="flex items-start gap-3">
+                      {cfg.charm.image && (
+                        <a href={cfg.charm.image} target="_blank" rel="noopener" className="relative block aspect-square w-28 shrink-0 overflow-hidden rounded-lg border bg-white" title="Open the full charm chart">
+                          <Img src={cfg.charm.image} alt="Charm chart with numbered charms" sizes="224px" fit="contain" />
+                        </a>
+                      )}
+                      <div className="flex-1">
+                        <select id="charm" value={charm ?? ""} onChange={(e) => setCharm(e.target.value ? Number(e.target.value) : null)} className="input">
+                          <option value="">No charm</option>
+                          {Array.from({ length: cfg.charm.count }, (_, i) => <option key={i + 1} value={i + 1}>Charm #{i + 1}</option>)}
+                        </select>
+                        <p className="mt-1 text-xs text-zinc-500">Tap the chart to see all charms, then pick its number.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {cfg.photo?.enabled && (
                   <div>
                     <label className="label">{cfg.photo.label ?? "Upload photo"}</label>
@@ -260,7 +293,7 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
                     ) : (
                       <button onClick={() => fileRef.current?.click()} disabled={uploading} className="flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed border-violet-300 bg-white p-5 text-sm text-violet-700 hover:bg-violet-50">
                         {uploading ? <Loader2 className="size-6 animate-spin" /> : <Upload className="size-6" />}
-                        {uploading ? "Uploading…" : "Click to upload (JPG/PNG/WEBP, max 5 MB)"}
+                        {uploading ? "Uploading…" : "Click to upload (JPG/PNG/WEBP, max 10 MB)"}
                       </button>
                     )}
                     <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />

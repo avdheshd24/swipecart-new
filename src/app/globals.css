@@ -2,14 +2,26 @@
 
 @theme {
   --color-zinc-500: #66666f;
-  --color-brand-50: #fff1f2;
-  --color-brand-100: #ffe4e6;
-  --color-brand-200: #fecdd3;
-  --color-brand-500: #f43f5e;
-  --color-brand-600: #e11d48;
-  --color-brand-700: #be123c;
-  --color-ink: #18181b;
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  /* Swipecart brand: royal blue + golden yellow (from the Swipecart logo) */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dfe8ff;
+  --color-brand-200: #c3d3ff;
+  --color-brand-300: #9cb5ff;
+  --color-brand-400: #6b8cfa;
+  --color-brand-500: #4269f3;
+  --color-brand-600: #2255ee;
+  --color-brand-700: #1a43c8;
+  --color-brand-800: #1b389f;
+  --color-brand-900: #1c337d;
+  --color-accent-50: #fff9e6;
+  --color-accent-100: #fff0bf;
+  --color-accent-300: #ffd75c;
+  --color-accent-400: #ffc629;
+  --color-accent-500: #ffbb00;
+  --color-accent-600: #e0a200;
+  --color-accent-700: #b37f00;
+  --color-ink: #0f172a;
+  --font-sans: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
 }
 
 body { @apply bg-zinc-50 text-zinc-900 antialiased; }
@@ -18,10 +30,16 @@ body { @apply bg-zinc-50 text-zinc-900 antialiased; }
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700;
+}
+@utility btn-accent {
+  @apply btn bg-accent-500 text-zinc-900 hover:bg-accent-400;
+}
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, var(--color-brand-600), var(--color-brand-500) 55%, var(--color-accent-500));
 }
 @utility btn-dark {
   @apply btn bg-zinc-900 text-white hover:bg-zinc-700;
@@ -48,3 +66,8 @@ body { @apply bg-zinc-50 text-zinc-900 antialiased; }
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

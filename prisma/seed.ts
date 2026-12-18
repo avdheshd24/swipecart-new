@@ -1,144 +1,267 @@
+/**
+ * Demo data for Swipecart: real product photos, categories, customers, orders in every
+ * status, reviews, testimonials, coupons, add-ons, banners, enquiries and 30 days of traffic.
+ * Run: npm run db:seed   (WIPES the database first)
+ */
 import { PrismaClient, type Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { DEFAULT_PAGES } from "../src/lib/default-pages";
 
 const db = new PrismaClient();
+const P = (n: string) => `/images/demo/products/${n}.webp`;
+const C = (n: string) => `/images/demo/categories/${n}.webp`;
+const DAY = 864e5;
 
-const COLORS: Record<string, string> = {
-  White: "#ffffff", Black: "#18181b", Navy: "#1e3a8a", Red: "#dc2626", Maroon: "#7f1d1d",
-  "Bottle Green": "#166534", Mustard: "#ca8a04", Lavender: "#c4b5fd", Pink: "#f9a8d4",
-  Grey: "#9ca3af", "Sky Blue": "#7dd3fc", Beige: "#e7d7b8", Walnut: "#78350f", Gold: "#d4a017",
-  Silver: "#c0c0c0", Teal: "#0f766e", Orange: "#f97316", Purple: "#7e22ce", Mint: "#a7f3d0",
+const HEX: Record<string, string> = {
+  Tan: "#b5651d", Brown: "#5c3a1e", Black: "#18181b", Navy: "#1e2a4a", Green: "#2f5d3a", Olive: "#6b7a3a", Grey: "#6b7280",
+  Blue: "#1d6fa5", Maroon: "#6b1f2a", Red: "#c81e2e", "Baby Pink": "#f4c2c2", "Sea Green": "#9fd8c4", White: "#f5f5f4",
+  Pink: "#f9a8d4", Gold: "#d4a017", Silver: "#c0c0c0", Mustard: "#ca8a04", "Bottle Green": "#166534",
 };
-const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
+const FONTS = ["Playfair Display", "Dancing Script", "Pacifico", "Bebas Neue"];
+const CHARM = { enabled: true, label: "Choose a charm", image: "/images/demo/brand/charms.webp", count: 64 };
 
-const TEXT_CFG = (label = "Name / text", max = 20, photo = true, extra = 0) => JSON.stringify({
-  text: { enabled: true, label, maxLength: max, fonts: ["Poppins", "Pacifico", "Playfair Display", "Bebas Neue", "Dancing Script"], colors: ["#18181b", "#ffffff", "#dc2626", "#d4a017", "#1e3a8a", "#ec4899"] },
-  photo: { enabled: photo, label: "Upload your photo" },
-  extraPrice: extra, giftWrap: true, giftMessage: true,
+/** Name-plate products (wallets, bags, covers…): name + optional charm, previewed on a gold plate. */
+const PLATE = (label = "Name on the plate", max = 14, charm = true) => JSON.stringify({
+  text: { enabled: true, label, maxLength: max, fonts: FONTS }, charm: charm ? CHARM : undefined,
+  nameplate: true, photo: { enabled: false }, extraPrice: 0, giftWrap: true, giftMessage: true,
+});
+/** Engraved / printed text products (bottles, pens, keychains…). */
+const ENGRAVE = (label = "Name to engrave", max = 16) => JSON.stringify({
+  text: { enabled: true, label, maxLength: max, fonts: FONTS }, nameplate: true, photo: { enabled: false }, extraPrice: 0, giftWrap: true, giftMessage: true,
+});
+/** Photo products (frames, sippers, lockets…). */
+const PHOTO = (label = "Name / message", max = 24) => JSON.stringify({
+  text: { enabled: true, label, maxLength: max, fonts: FONTS, colors: ["#18181b", "#ffffff", "#dc2626", "#d4a017", "#2255ee"] },
+  photo: { enabled: true, label: "Upload your photo" }, extraPrice: 0, giftWrap: true, giftMessage: true,
+});
+/** Apparel printed on our live mock-up. */
+const PRINT = JSON.stringify({
+  text: { enabled: true, label: "Name / quote", maxLength: 24, fonts: FONTS, colors: ["#18181b", "#ffffff", "#dc2626", "#d4a017", "#2255ee", "#ec4899"] },
+  photo: { enabled: true, label: "Upload your photo" }, extraPrice: 0, giftWrap: true, giftMessage: true,
 });
 
-type P = {
-  name: string; cat: string; price: number; mrp: number; mockup: string; colors: string[];
-  sizes?: string[]; desc: string; brand?: string; custom?: string | null; featured?: boolean;
-  tags: string; highlights: string[]; specs: Record<string, string>; xxlDelta?: number;
+type Item = {
+  name: string; cat: string; price: number; mrp: number; desc: string;
+  colors?: [string, string | null][];   // [colour, photo for that colour]
+  images?: string[];                    // extra gallery photos
+  sizes?: string[]; mockup?: string; custom?: string | null;
+  featured?: boolean; isNew?: boolean; tags: string; highlights: string[]; specs: Record<string, string>;
 };
 
-const products: P[] = [
-  // Men apparel
-  { name: "Custom Name Printed Cotton T-Shirt", cat: "men-tshirts", price: 499, mrp: 999, mockup: "tshirt", colors: ["White", "Black", "Navy", "Red", "Bottle Green", "Mustard"], sizes: APPAREL_SIZES, xxlDelta: 50,
-    desc: "Premium 180 GSM bio-washed cotton tee printed with your name, quote or photo. Vibrant DTF print that survives 50+ washes.", custom: TEXT_CFG("Name / quote", 24, true, 0), featured: true,
-    tags: "birthday,friendship,bestseller", highlights: ["100% combed cotton, 180 GSM", "DTF print — no cracking or fading", "Regular fit, ribbed round neck", "Free name personalisation"],
-    specs: { Fabric: "100% Cotton", Fit: "Regular", Neck: "Round neck", Sleeve: "Half sleeve", Wash: "Machine wash cold, inside out", "Country of origin": "India" } },
-  { name: "Oversized Drop-Shoulder Tee", cat: "men-tshirts", price: 649, mrp: 1299, mockup: "tshirt", colors: ["Black", "Beige", "Lavender", "Grey"], sizes: APPAREL_SIZES,
-    desc: "Streetwear oversized tee with dropped shoulders and a heavy 220 GSM hand-feel. Add your own back print.", custom: TEXT_CFG("Back print text", 18, true, 49), featured: true,
-    tags: "trending", highlights: ["220 GSM heavyweight cotton", "Oversized drop-shoulder fit", "Pre-shrunk"], specs: { Fabric: "100% Cotton", Fit: "Oversized", Neck: "Round neck", "Country of origin": "India" } },
-  { name: "Classic Pullover Hoodie", cat: "men-hoodies", price: 999, mrp: 1999, mockup: "hoodie", colors: ["Black", "Navy", "Grey", "Maroon"], sizes: APPAREL_SIZES, xxlDelta: 100,
-    desc: "Fleece-lined 320 GSM hoodie with kangaroo pocket. Personalise with your name or squad logo.", custom: TEXT_CFG("Chest print", 16, true, 0), featured: true,
-    tags: "winter,bestseller", highlights: ["320 GSM brushed fleece", "Kangaroo pocket & drawstring hood", "Ribbed cuffs"], specs: { Fabric: "Cotton-poly fleece", Fit: "Regular", "Country of origin": "India" } },
-  { name: "Embroidered Baseball Cap", cat: "men-caps", price: 399, mrp: 799, mockup: "cap", colors: ["Black", "White", "Navy", "Beige"],
-    desc: "Six-panel cotton twill cap with adjustable strap. Add initials embroidered on the front.", custom: TEXT_CFG("Initials (max 6)", 6, false, 49),
-    tags: "summer", highlights: ["Cotton twill", "Adjustable metal buckle", "Embroidered personalisation"], specs: { Material: "Cotton twill", Size: "Free size (adjustable)" } },
-  { name: "Plain Polo T-Shirt", cat: "men-tshirts", price: 599, mrp: 1099, mockup: "tshirt", colors: ["White", "Black", "Navy", "Teal"], sizes: APPAREL_SIZES, custom: null,
-    desc: "Smart-casual pique polo for office Fridays and weekends.", tags: "office", highlights: ["Pique cotton", "Two-button placket"], specs: { Fabric: "Cotton pique", Fit: "Slim" } },
-  // Women
-  { name: "Women's Personalised Crop Tee", cat: "women-tshirts", price: 449, mrp: 899, mockup: "tshirt", colors: ["White", "Pink", "Lavender", "Mint", "Black"], sizes: ["XS", "S", "M", "L", "XL"],
-    desc: "Soft cotton crop tee — add a name, date or cute doodle.", custom: TEXT_CFG("Name / message", 20, true, 0), featured: true,
-    tags: "birthday,valentine", highlights: ["Soft cotton-spandex", "Cropped fit"], specs: { Fabric: "95% Cotton, 5% Spandex", Fit: "Crop" } },
-  { name: "Women's Zip Hoodie", cat: "women-hoodies", price: 1099, mrp: 2199, mockup: "hoodie", colors: ["Lavender", "Pink", "Black", "Beige"], sizes: ["XS", "S", "M", "L", "XL"],
-    desc: "Cosy fleece hoodie with a sleeve-print option.", custom: TEXT_CFG("Print text", 16, true, 0), tags: "winter",
-    highlights: ["Brushed fleece", "Full zip"], specs: { Fabric: "Cotton-poly fleece" } },
-  { name: "Canvas Tote Bag with Name", cat: "women-bags", price: 349, mrp: 699, mockup: "tote", colors: ["Beige", "Black", "White"],
-    desc: "12 oz heavy canvas tote — perfect gifting for teachers, bridesmaids and friends.", custom: TEXT_CFG("Name / quote", 22, true, 0), featured: true,
-    tags: "gift,teacher,wedding", highlights: ["12 oz canvas", "Holds up to 10 kg", "Inner pocket"], specs: { Material: "Canvas", Dimensions: "38 × 42 cm" } },
-  // Gifts
-  { name: "Magic Photo Mug (11 oz)", cat: "gift-mugs", price: 299, mrp: 599, mockup: "mug", colors: ["White", "Black", "Red", "Pink"],
-    desc: "Ceramic 11 oz mug printed with your photo and a message. Dishwasher and microwave safe.", custom: TEXT_CFG("Message", 30, true, 0), featured: true,
-    tags: "birthday,anniversary,valentine,bestseller,corporate", highlights: ["AAA grade ceramic", "Microwave & dishwasher safe", "Full wrap print"], specs: { Material: "Ceramic", Capacity: "330 ml" } },
-  { name: "Couple Mug Set of 2", cat: "gift-mugs", price: 549, mrp: 1099, mockup: "mug", colors: ["White", "Black"],
-    desc: "Two matching mugs with your names and anniversary date.", custom: TEXT_CFG("Names & date", 30, true, 0),
-    tags: "anniversary,valentine,wedding", highlights: ["Set of 2", "Gift box packing"], specs: { Material: "Ceramic", Capacity: "330 ml each" } },
-  { name: "Personalised Photo Cushion (12×12)", cat: "gift-cushions", price: 499, mrp: 999, mockup: "cushion", colors: ["White", "Red", "Pink", "Sky Blue"],
-    desc: "Soft satin cushion with filler, printed with your favourite memory.", custom: TEXT_CFG("Caption", 25, true, 0), featured: true,
-    tags: "birthday,anniversary,valentine", highlights: ["Satin cover + fibre filler", "Both-side print option", "Zip closure"], specs: { Size: "12 × 12 inch", Material: "Satin" } },
-  { name: "Wooden Photo Frame (8×10)", cat: "gift-frames", price: 699, mrp: 1399, mockup: "frame", colors: ["Walnut", "Black", "White", "Gold"],
-    desc: "Handcrafted frame with your photo professionally printed and mounted.", custom: TEXT_CFG("Caption under photo", 30, true, 0), featured: true,
-    tags: "anniversary,wedding,birthday,bestseller", highlights: ["MDF frame with glass", "Wall-mount & table-top", "Premium matte print"], specs: { Size: "8 × 10 inch", Material: "MDF wood + glass" } },
-  { name: "Collage Frame — 6 Photos", cat: "gift-frames", price: 1199, mrp: 2299, mockup: "frame", colors: ["Black", "White", "Walnut"],
-    desc: "A beautiful collage of six of your photos.", custom: TEXT_CFG("Title", 24, true, 0),
-    tags: "anniversary,friendship", highlights: ["Six photo slots", "12 × 15 inch"], specs: { Size: "12 × 15 inch" } },
-  { name: "Photo Keychain (Round)", cat: "gift-keychains", price: 199, mrp: 399, mockup: "keychain", colors: ["Silver", "Gold", "Black"],
-    desc: "Acrylic-metal keychain with your photo on one side and a name on the other.", custom: TEXT_CFG("Name", 12, true, 0),
-    tags: "friendship,valentine,return-gift", highlights: ["Double-side print", "Rust-proof ring"], specs: { Material: "Metal + acrylic", Diameter: "4 cm" } },
-  { name: "Name Engraved Steel Bottle (750 ml)", cat: "gift-bottles", price: 599, mrp: 1199, mockup: "bottle", colors: ["Black", "White", "Silver", "Navy", "Pink"],
-    desc: "Double-wall vacuum bottle that keeps drinks hot 12h / cold 24h. Laser engraved with your name.", custom: TEXT_CFG("Name to engrave", 14, false, 0), featured: true,
-    tags: "corporate,birthday,fitness", highlights: ["Vacuum insulated", "Leak-proof lid", "Laser engraving"], specs: { Material: "SS 304", Capacity: "750 ml" } },
-  // Accessories
-  { name: "Custom Photo Phone Case", cat: "acc-phone-cases", price: 349, mrp: 799, mockup: "phonecase", colors: ["Black", "White", "Lavender", "Mint"], sizes: ["iPhone 15", "iPhone 16", "Galaxy S24", "OnePlus 12", "Pixel 9"],
-    desc: "Hard-shell case with your photo, raised edges for camera protection. Pick your phone model as the size.", custom: TEXT_CFG("Name on case", 14, true, 0), featured: true,
-    tags: "birthday,bestseller", highlights: ["Scratch-resistant UV print", "Raised camera lip", "Wireless charging compatible"], specs: { Material: "Polycarbonate" } },
-  { name: "Sipper Bottle for Kids", cat: "acc-bottles", price: 399, mrp: 699, mockup: "bottle", colors: ["Sky Blue", "Pink", "Mint", "Orange"],
-    desc: "BPA-free sipper with your child's name — perfect for school.", custom: TEXT_CFG("Child's name", 12, false, 0),
-    tags: "kids,return-gift", highlights: ["BPA-free", "Spill-proof straw"], specs: { Capacity: "500 ml" } },
-  { name: "Everyday Laptop Tote", cat: "acc-bags", price: 899, mrp: 1599, mockup: "tote", colors: ["Black", "Navy", "Beige"], custom: null,
-    desc: "Water-resistant tote with padded 15.6\" laptop sleeve.", tags: "office", highlights: ["Water resistant", "Padded sleeve"], specs: { Fits: "Up to 15.6 inch" } },
-  // Corporate
-  { name: "Corporate Gift Combo (Bottle + Mug + Diary)", cat: "corporate", price: 1499, mrp: 2499, mockup: "bottle", colors: ["Black", "Navy"],
-    desc: "Branded combo for employees and clients. Add your company name or logo.", custom: TEXT_CFG("Company / employee name", 30, true, 0),
-    tags: "corporate,diwali", highlights: ["Logo printing", "Bulk pricing on request", "Premium gift box"], specs: { Contents: "Bottle, mug, A5 diary" } },
-  { name: "Team T-Shirt (Logo Print)", cat: "corporate", price: 449, mrp: 799, mockup: "tshirt", colors: ["White", "Black", "Navy", "Red", "Orange", "Purple"], sizes: APPAREL_SIZES,
-    desc: "Print your team's logo and names for events, offsites and college fests.", custom: TEXT_CFG("Team / name", 20, true, 0),
-    tags: "corporate,event", highlights: ["Bulk discounts", "Logo upload"], specs: { Fabric: "100% Cotton" } },
+const WALLET_SPECS = { Material: "Premium vegan (PU) leather", Slots: "6 card + 2 cash + 1 coin", Size: "11.5 × 9.5 cm", Personalisation: "Name plate + charm" };
+
+const ITEMS: Item[] = [
+  // ───────────── Men's wallets ─────────────
+  { name: "Personalised Men's Leather Wallet with Name & Charm", cat: "classic-wallets", price: 499, mrp: 1299, featured: true,
+    colors: [["Tan", P("wallet-classic-tan")], ["Navy", P("wallet-classic-navy")], ["Brown", P("wallet-classic-brown")], ["Green", P("wallet-classic-green")], ["Black", P("wallet-classic-black")]],
+    images: [P("wallet-classic-collage"), P("charm-wallet-slots")], custom: PLATE(), tags: "birthday,anniversary,for-him,bestseller",
+    desc: "Our bestselling bi-fold wallet with your name on a gold-finish metal plate and a charm of your choice. Soft-touch vegan leather, stitched edges and a gift-ready box.",
+    highlights: ["Name plate + 64 charms to choose from", "6 card slots, 2 cash pockets, coin pouch", "Comes in a gift box", "Ships in 24–48 hours"], specs: WALLET_SPECS },
+  { name: "Croco Texture Personalised Wallet", cat: "croco-wallets", price: 649, mrp: 1599, featured: true,
+    colors: [["Black", P("wallet-croco-black")], ["Tan", P("wallet-croco-tan")], ["Grey", P("wallet-croco-grey")], ["Olive", P("wallet-croco-olive")]],
+    images: [P("wallet-embossed-black-2")], custom: PLATE(), tags: "birthday,for-him,anniversary",
+    desc: "Glossy crocodile-texture wallet that looks far more expensive than it is. Personalised with a name plate and charm.",
+    highlights: ["Glossy croco texture", "Name plate + charm", "RFID-safe card slots", "Gift box included"], specs: { ...WALLET_SPECS, Finish: "Glossy croco" } },
+  { name: "Premium Croco Embossed Wallet", cat: "croco-wallets", price: 799, mrp: 1999, isNew: true,
+    colors: [["Black", P("wallet-embossed-black")], ["Tan", P("wallet-embossed-tan")], ["Brown", P("wallet-embossed-brown")]],
+    images: [P("wallet-embossed-tan-2")], custom: PLATE(), tags: "anniversary,for-him,premium",
+    desc: "Deep-embossed croco leather with a heavy metal name plate. Our most premium men's wallet.",
+    highlights: ["Deep embossed croco leather", "Heavy gold-finish plate", "8 card slots", "Premium magnetic box"], specs: { ...WALLET_SPECS, Slots: "8 card + 2 cash" } },
+  { name: "Personalised Card Holder Wallet with Button", cat: "card-holders", price: 449, mrp: 999,
+    colors: [["Tan", P("cardholder-tan")], ["Black", P("cardholder-black")], ["Brown", P("cardholder-brown")]],
+    custom: PLATE("Name on the plate", 12), tags: "for-him,corporate,birthday",
+    desc: "Slim card holder with snap button closure — fits 8 cards in your front pocket. Personalised with your name and charm.",
+    highlights: ["Slim front-pocket design", "Snap button closure", "Holds up to 8 cards", "Name + charm"], specs: { Material: "Vegan leather", Size: "10.5 × 7.5 cm", Slots: "8 cards" } },
+  { name: "Personalised Zipper Wallet for Men", cat: "zipper-wallets", price: 599, mrp: 1399,
+    colors: [["Tan", P("zip-wallet-tan")], ["Navy", P("zip-wallet-navy")], ["Maroon", P("zip-wallet-maroon")]],
+    images: [P("zip-wallet-collage")], custom: PLATE(), tags: "for-him,birthday,travel",
+    desc: "All-round zip wallet that keeps coins and cards secure. Textured leather with your name plate.",
+    highlights: ["Full zip-around closure", "Coin pocket inside", "Textured finish", "Name + charm"], specs: { Material: "Textured vegan leather", Size: "11 × 9 cm", Closure: "YKK-style zip" } },
+  { name: "Charm Wallet with Name – Multi Slot", cat: "classic-wallets", price: 549, mrp: 1299, isNew: true,
+    colors: [["Blue", P("charm-wallet-blue")], ["Navy", P("charm-wallet-navy")], ["Brown", P("charm-wallet-brown")]],
+    images: [P("charm-wallet-colours"), P("charm-wallet-slots")], custom: PLATE(), tags: "for-him,birthday,friendship",
+    desc: "Smooth matte wallet with a bold charm — choose from 64 designs including bikes, crowns, initials and zodiac.",
+    highlights: ["Matte smooth finish", "6 colours available", "64 charm designs", "Gift box"], specs: WALLET_SPECS },
+  { name: "Personalised Wallet – 6 Colour Collection", cat: "classic-wallets", price: 529, mrp: 1199,
+    colors: [["Green", P("wallet-six-green")], ["Red", null], ["Brown", null], ["Black", null]],
+    images: [P("wallet-six-collage")], custom: PLATE(), tags: "for-him,for-her,birthday",
+    desc: "A colour for every personality. Unisex bi-fold wallet with your name and charm.",
+    highlights: ["Unisex design", "Bright colour options", "Name + charm", "Gift-ready"], specs: WALLET_SPECS },
+  { name: "Couple Name Wallet with Heart Charm", cat: "classic-wallets", price: 599, mrp: 1299, isNew: true,
+    colors: [["Green", P("couple-wallet-green")], ["Tan", C("couple-wallet-tan")]],
+    custom: PLATE("Couple names (e.g. Mohit ❤ Riya)", 18), tags: "valentine,anniversary,for-him",
+    desc: "The perfect anniversary gift — two names joined by a heart charm on a gold plate.",
+    highlights: ["Interlocked hearts charm", "Two names on one plate", "Gift box", "Valentine's favourite"], specs: WALLET_SPECS },
+  { name: "Premium Bi-fold Wallet with Name", cat: "classic-wallets", price: 699, mrp: 1599,
+    colors: [["Tan", P("wallet-premium-tan")], ["Black", null]], images: [P("wallet-premium-display"), P("trifold-collage")],
+    custom: PLATE(), tags: "for-him,premium,corporate",
+    desc: "Classic bi-fold with stitched edges and a signature name engraving. A gift that lasts for years.",
+    highlights: ["Hand-stitched edges", "Engraved signature name", "Premium box", "1-year warranty"], specs: WALLET_SPECS },
+
+  // ───────────── Women ─────────────
+  { name: "Personalised Envelope Sling Bag for Women", cat: "sling-bags", price: 899, mrp: 1999, featured: true, isNew: true,
+    colors: [["Baby Pink", P("sling-envelope-pink")], ["Tan", P("sling-envelope-tan")], ["Sea Green", P("sling-envelope-seagreen")], ["White", P("sling-envelope-white")], ["Black", P("sling-envelope-black")]],
+    images: [P("sling-envelope-collage"), P("sling-envelope-inside")], custom: PLATE("Name on the bag", 14), tags: "for-her,birthday,anniversary,bestseller",
+    desc: "Elegant envelope-style sling bag with a detachable strap, personalised with her name and a charm.",
+    highlights: ["Detachable adjustable strap", "Fits phone, cards & keys", "Name + charm", "6 trendy colours"], specs: { Material: "Vegan leather", Size: "20 × 14 × 5 cm", Strap: "Detachable, 120 cm" } },
+  { name: "Personalised Flap Sling Bag with Name", cat: "sling-bags", price: 999, mrp: 2299, featured: true,
+    colors: [["Red", P("flap-bag-red")], ["Black", P("flap-bag-black")], ["Brown", P("flap-bag-brown")], ["Green", P("flap-bag-green")], ["Grey", P("flap-bag-grey")], ["Navy", P("flap-bag-navy")]],
+    images: [P("flap-bag-collage")], custom: PLATE("Name on the bag", 14), tags: "for-her,birthday,anniversary",
+    desc: "Structured flap sling with magnetic closure and chain-link strap. Her name, her charm, her style.",
+    highlights: ["Magnetic flap closure", "Chain + leather strap", "Name + charm", "Gift box"], specs: { Material: "Vegan leather", Size: "22 × 16 × 7 cm", Strap: "Chain-link + leather" } },
+  { name: "Personalised Leather Sling Bag with Chain Strap", cat: "sling-bags", price: 1099, mrp: 2499, isNew: true,
+    colors: [["Tan", C("sling-tan")], ["Brown", C("sling-brown")]], custom: PLATE("Name on the bag", 14), tags: "for-her,premium,anniversary",
+    desc: "Premium sling with gold chain strap and a polished metal name plate.",
+    highlights: ["Gold chain strap", "Premium leather finish", "Name + charm"], specs: { Material: "Premium vegan leather", Size: "23 × 17 × 7 cm" } },
+  { name: "Ladies Long Wallet with Name", cat: "ladies-wallets", price: 699, mrp: 1599,
+    colors: [["Black", P("ladies-long-black")], ["Grey", P("ladies-long-grey")], ["Brown", null], ["Green", null]],
+    images: [P("ladies-long-collage"), P("ladies-long-inside")], custom: PLATE("Name on the wallet", 14), tags: "for-her,birthday",
+    desc: "Long clutch wallet with 12 card slots, a phone pocket and a zip coin section — personalised with her name.",
+    highlights: ["12 card slots + phone pocket", "Zip coin section", "Name + charm"], specs: { Material: "Vegan leather", Size: "19 × 10 cm" } },
+  { name: "Ladies Multi-card Clutch with Name", cat: "ladies-wallets", price: 749, mrp: 1699,
+    colors: [["Brown", P("ladies-clutch-brown")], ["Red", null], ["Green", null], ["Black", null]],
+    images: [P("ladies-clutch-collage"), P("ladies-clutch-open")], custom: PLATE("Name on the clutch", 14), tags: "for-her,anniversary",
+    desc: "Snap-button clutch with ID window and plenty of card slots.",
+    highlights: ["ID window", "Snap closure", "Name + charm"], specs: { Material: "Vegan leather", Size: "19 × 10 cm" } },
+
+  // ───────────── Keychains ─────────────
+  { name: "Couple Name Heart Keychain", cat: "keychains", price: 249, mrp: 499, images: [C("keychain-couple-heart")],
+    custom: ENGRAVE("Two names (e.g. Vinita ❤ Ashu)", 22), tags: "valentine,anniversary,for-her,for-him",
+    desc: "Laser-cut acrylic heart keychain with both your names. A sweet everyday reminder.", highlights: ["Laser cut acrylic", "Two names", "Steel ring"], specs: { Material: "Acrylic + steel ring", Size: "6 × 4 cm" } },
+  { name: "Personalised Leather Keychain with Name", cat: "keychains", price: 199, mrp: 399, featured: true,
+    colors: [["Tan", C("leather-keychains")], ["Brown", null], ["Black", null], ["Red", null], ["Blue", null]],
+    custom: ENGRAVE("Name on the keychain", 12), tags: "for-him,for-her,corporate,bestseller",
+    desc: "Leather strap keychain with a metal name plate. Order in bulk for teams and events.", highlights: ["Leather strap", "Metal name plate", "Bulk pricing available"], specs: { Material: "Leather + metal", Size: "12 × 2.5 cm" } },
+  { name: "Doctor Name Keychain (Caduceus)", cat: "doctor-gifts", price: 299, mrp: 599, images: [C("keychain-doctor")],
+    custom: ENGRAVE("Doctor's name", 16), tags: "doctor,for-him,for-her",
+    desc: "Stainless steel caduceus keychain engraved with the doctor's name.", highlights: ["Stainless steel", "Laser engraved", "Doctor's Day favourite"], specs: { Material: "Stainless steel" } },
+  { name: "Dentist Tooth Keychain with Name", cat: "doctor-gifts", price: 279, mrp: 549, images: [C("keychain-tooth")],
+    custom: ENGRAVE("Dentist's name", 16), tags: "doctor", desc: "Tooth-shaped steel keychain for your favourite dentist.", highlights: ["Steel, laser engraved", "Custom tagline"], specs: { Material: "Stainless steel" } },
+  { name: "Acrylic Music Plaque Keychain", cat: "keychains", price: 299, mrp: 599, isNew: true, images: [C("keychain-acrylic-music")],
+    custom: ENGRAVE("Song name", 24), tags: "friendship,valentine", desc: "Clear acrylic keychain with your favourite song and its scannable code look.", highlights: ["Crystal-clear acrylic", "Custom song title"], specs: { Material: "Acrylic" } },
+  { name: "Book Keychain with Name", cat: "keychains", price: 229, mrp: 449, images: [C("keychain-book")],
+    custom: ENGRAVE("Name", 12), tags: "teacher,friendship", desc: "Mini leather-book keychain — a lovely gift for readers and teachers.", highlights: ["Mini book design", "Name engraved"], specs: { Material: "Leather + metal" } },
+
+  // ───────────── Bottles & mugs ─────────────
+  { name: "Vacuum Insulated Tumbler 890 ml with Name", cat: "bottles-mugs", price: 899, mrp: 1799, featured: true, isNew: true,
+    colors: [["Black", P("tumbler-890-black")]], images: [P("tumbler-890-info")], custom: ENGRAVE("Name to engrave", 14), tags: "for-him,for-her,corporate,bestseller",
+    desc: "Double-wall stainless steel tumbler that keeps drinks cold for 24 h and hot for 12 h. Laser engraved with your name.",
+    highlights: ["890 ml capacity", "Cold 24 h / hot 12 h", "Leak-proof lid with straw", "Laser engraved name"], specs: { Capacity: "890 ml", Material: "304 stainless steel", Insulation: "Double-wall vacuum" } },
+  { name: "Smart Temperature Bottle with Name", cat: "bottles-mugs", price: 599, mrp: 1299, featured: true,
+    colors: [["Black", C("bottle-temperature-black")], ["White", C("bottle-led-white")]], custom: ENGRAVE("Name to engrave", 14), tags: "for-him,corporate,birthday",
+    desc: "LED smart bottle that shows the drink temperature on the lid. Engraved with any name.", highlights: ["LED temperature display", "500 ml", "Laser engraved"], specs: { Capacity: "500 ml", Material: "Stainless steel" } },
+  { name: "Photo Printed Sipper Bottle", cat: "bottles-mugs", price: 399, mrp: 799, images: [C("photo-sipper")],
+    custom: PHOTO("Name / message", 20), tags: "birthday,friendship,kids", desc: "Aluminium sipper printed all-around with your photo and name.", highlights: ["Full-wrap photo print", "750 ml aluminium", "Carabiner clip"], specs: { Capacity: "750 ml", Material: "Aluminium" } },
+  { name: "Personalised Steel Coffee Mug", cat: "bottles-mugs", price: 449, mrp: 899, images: [C("steel-mug-black")],
+    custom: ENGRAVE("Name to engrave", 14), tags: "for-him,corporate", desc: "Matte black double-wall steel mug with lid — engraved name in signature style.", highlights: ["Double-wall steel", "Spill-proof lid", "Engraved name"], specs: { Capacity: "350 ml" } },
+
+  // ───────────── Gifts ─────────────
+  { name: "Personalised Passport Cover", cat: "passport-covers", price: 399, mrp: 899,
+    colors: [["Pink", C("passport-cover-pair")], ["Black", C("passport-cover-pair")], ["Green", C("passport-cover-green")]],
+    custom: PLATE("Name on the cover", 14), tags: "travel,for-her,for-him,couple",
+    desc: "Travel in style — leather passport cover with name plate and a travel charm.", highlights: ["Fits all Indian passports", "Card & ticket slots", "Name + charm"], specs: { Material: "Vegan leather", Size: "14 × 10 cm" } },
+  { name: "Gold Flake Pen with Name", cat: "pens-desk", price: 349, mrp: 699, images: [C("pen-gold-flake")],
+    custom: ENGRAVE("Name on the pen", 14), tags: "corporate,teacher,for-him", desc: "Crystal pen filled with 24k-look gold flakes, engraved with a name.", highlights: ["Gold flake barrel", "Smooth ball-point", "Gift box"], specs: { Ink: "Blue, refillable" } },
+  { name: "Desk Organiser with Calendar & Name", cat: "pens-desk", price: 799, mrp: 1499, images: [C("desk-organiser")],
+    custom: ENGRAVE("Name for the desk", 20), tags: "corporate,for-him", desc: "Wooden desk organiser with clock, perpetual calendar, pen holder and engraved name plate.", highlights: ["Clock + calendar", "Pen & card holder", "Engraved name"], specs: { Material: "MDF wood" } },
+  { name: "Doctor Coat Pen Stand with Name", cat: "doctor-gifts", price: 649, mrp: 1299, isNew: true, images: [P("doctor-pen-stand")],
+    custom: ENGRAVE("Doctor's name", 18), tags: "doctor", desc: "Ceramic doctor-coat pen stand with the doctor's name. Thoughtful Doctor's Day gift.", highlights: ["Ceramic", "Name printed", "Pen included"], specs: { Material: "Ceramic" } },
+  { name: "Photo Collage Frame with Calendar", cat: "photo-gifts", price: 699, mrp: 1499, featured: true, images: [C("photo-collage-frame")],
+    custom: PHOTO("Names / date", 30), tags: "birthday,anniversary,couple", desc: "Wall frame with a year calendar and up to 12 of your photos.", highlights: ["Up to 12 photos", "Calendar design", "Ready to hang"], specs: { Size: "12 × 16 in" } },
+  { name: "LED Heart Photo Frame with Names", cat: "photo-gifts", price: 899, mrp: 1799, images: [C("led-heart-frame")],
+    custom: PHOTO("Couple names & date", 30), tags: "valentine,anniversary,couple", desc: "Glowing LED heart frame with your photo, names and special date.", highlights: ["Warm LED lights", "Battery + USB", "Names & date"], specs: { Size: "10 × 10 in" } },
+  { name: "Heart Photo Locket", cat: "photo-gifts", price: 499, mrp: 999, images: [C("heart-locket")],
+    custom: PHOTO("Initials", 6), tags: "valentine,for-her", desc: "Silver-tone heart locket with two tiny photos inside.", highlights: ["Two photos", "Silver-tone chain"], specs: { Material: "Alloy, anti-tarnish" } },
+  { name: "Name Bracelet – Gold Finish", cat: "rakhi-bracelets", price: 449, mrp: 899, images: [C("bracelet-name")],
+    colors: [["Gold", C("bracelet-name")], ["Silver", null]], custom: ENGRAVE("Name on the bracelet", 10), tags: "rakhi,for-him,friendship",
+    desc: "Engraved name bracelet with an adjustable chain. Perfect as a Rakhi or friendship band.", highlights: ["Adjustable chain", "Laser engraved"], specs: { Material: "Stainless steel, gold finish" } },
+  { name: "Designer Rakhi with Name", cat: "rakhi-bracelets", price: 199, mrp: 399, images: [C("rakhi")],
+    custom: ENGRAVE("Brother's name", 10), tags: "rakhi", desc: "Handcrafted designer rakhi with your brother's name.", highlights: ["Handcrafted", "Roli-chawal included"], specs: { Pack: "1 rakhi" } },
+
+  // ───────────── Combos & corporate ─────────────
+  { name: "Men's Gift Combo – Wallet, Belt & Keychain", cat: "combos", price: 1299, mrp: 2999, featured: true, images: [C("combo-wallet-belt")],
+    custom: PLATE("Name for all items", 14), tags: "for-him,birthday,anniversary,bestseller",
+    desc: "Wallet, belt and keychain — all personalised with his name — packed in a premium wooden-look box.", highlights: ["3 personalised items", "Premium gift box", "Matching charm"], specs: { Includes: "Wallet, belt, keychain" } },
+  { name: "Premium Men's Combo Box", cat: "combos", price: 1499, mrp: 3299, isNew: true, images: [C("combo-men-box")],
+    custom: PLATE("Name for all items", 14), tags: "for-him,anniversary,premium", desc: "Wallet, card holder, keychain and pen in a luxury box — all with his name.", highlights: ["4 items", "Luxury box", "Name + charm"], specs: { Includes: "Wallet, card holder, keychain, pen" } },
+  { name: "Bottle, Pen & Keychain Combo with Name", cat: "corporate", price: 999, mrp: 1999, images: [C("corporate-bottle-pen-set")],
+    custom: ENGRAVE("Name / company", 20), tags: "corporate,for-him", desc: "Engraved smart bottle, metal pen and keychain in a black gift box — ideal for clients and employees.", highlights: ["3-piece set", "Logo or name engraving", "Bulk discounts"], specs: { Includes: "Bottle 500 ml, pen, keychain" } },
+  { name: "Corporate Welcome Kit", cat: "corporate", price: 1799, mrp: 3499, featured: true, images: [C("corporate-kit")],
+    custom: ENGRAVE("Employee name / logo text", 24), tags: "corporate", desc: "Diary, bottle, pen, keychain and card holder — branded with your logo and the employee's name.", highlights: ["5-piece kit", "Company logo + name", "Min. 10 kits for logo printing"], specs: { Includes: "Diary, bottle, pen, keychain, card holder" } },
+  { name: "Bottle & Mug Combo Gift Set", cat: "combos", price: 1199, mrp: 2299, images: [C("bottle-combo-black")],
+    custom: ENGRAVE("Name to engrave", 14), tags: "for-him,corporate", desc: "Engraved steel bottle with two travel cups in a gift box.", highlights: ["Bottle + 2 cups", "Engraved name"], specs: { Capacity: "500 ml" } },
+  { name: "Personalised Gift Hamper", cat: "combos", price: 1599, mrp: 2999, images: [C("gift-hamper")],
+    custom: ENGRAVE("Name", 14), tags: "birthday,for-her,for-him", desc: "Wallet, perfume, greeting card, chocolates and keychain — the complete surprise.", highlights: ["5 items", "Handwritten card"], specs: { Includes: "Wallet, perfume, card, chocolates, keychain" } },
+
+  // ───────────── Custom apparel (live mock-up) ─────────────
+  { name: "Custom Name Printed T-Shirt", cat: "apparel", price: 499, mrp: 999, mockup: "tshirt", sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [["White", null], ["Black", null], ["Navy", null], ["Red", null], ["Bottle Green", null], ["Mustard", null]], custom: PRINT, tags: "birthday,friendship",
+    desc: "180 GSM cotton tee printed with your name, quote or photo. Preview your design live.", highlights: ["100% cotton, 180 GSM", "DTF print, 50+ washes", "Live preview"], specs: { Fabric: "100% cotton", Fit: "Regular" } },
+  { name: "Personalised Hoodie", cat: "apparel", price: 999, mrp: 1999, mockup: "hoodie", sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: [["Black", null], ["Navy", null], ["Maroon", null], ["Grey", null]], custom: PRINT, tags: "birthday,winter",
+    desc: "Warm fleece hoodie with your custom print on the front.", highlights: ["320 GSM fleece", "Kangaroo pocket", "Live preview"], specs: { Fabric: "Cotton-poly fleece" } },
 ];
 
-import { DEFAULT_PAGES } from "../src/lib/default-pages";
+// Deterministic pseudo-random so every seed gives the same demo
+let seedN = 11;
+const rnd = () => ((seedN = (seedN * 9301 + 49297) % 233280) / 233280);
+const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
 
 async function main() {
   console.log("Resetting data…");
-  for (const m of ["pageView", "visitor", "enquiry", "walletTransaction", "orderEvent", "orderItem", "order", "review", "wishlistItem", "variant", "addOn", "product", "category", "address", "coupon", "banner", "user", "newsletterSubscriber", "page", "setting"] as const) {
+  for (const m of ["pageView", "visitor", "enquiry", "walletTransaction", "orderEvent", "orderItem", "order", "review", "wishlistItem", "variant", "addOn", "product", "category", "address", "coupon", "banner", "testimonial", "user", "newsletterSubscriber", "page", "setting"] as const) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db[m] as any).deleteMany();
   }
 
-  const tree = [
-    { name: "Personalised Gifts", slug: "gifts", icon: "Gift", children: [
-      ["Photo Mugs", "gift-mugs"], ["Cushions", "gift-cushions"], ["Photo Frames", "gift-frames"], ["Keychains", "gift-keychains"], ["Bottles", "gift-bottles"]] },
-    { name: "Men", slug: "men", icon: "Shirt", children: [["T-Shirts", "men-tshirts"], ["Hoodies", "men-hoodies"], ["Caps", "men-caps"]] },
-    { name: "Women", slug: "women", icon: "Sparkles", children: [["T-Shirts", "women-tshirts"], ["Hoodies", "women-hoodies"], ["Bags", "women-bags"]] },
-    { name: "Accessories", slug: "accessories", icon: "Smartphone", children: [["Phone Cases", "acc-phone-cases"], ["Bottles & Sippers", "acc-bottles"], ["Bags", "acc-bags"]] },
-    { name: "Corporate Gifting", slug: "corporate", icon: "Briefcase", children: [] as string[][] },
+  console.log("Creating categories…");
+  const tree: { name: string; slug: string; icon: string; image: string; desc: string; children: [string, string, string][] }[] = [
+    { name: "Wallets", slug: "wallets", icon: "Wallet", image: C("wallet-music"), desc: "Personalised men's wallets with name plate and charm",
+      children: [["Classic Wallets", "classic-wallets", P("wallet-classic-tan")], ["Croco Wallets", "croco-wallets", P("wallet-croco-black")], ["Card Holders", "card-holders", P("cardholder-black")], ["Zipper Wallets", "zipper-wallets", P("zip-wallet-navy")]] },
+    { name: "Women", slug: "women", icon: "Sparkles", image: C("sling-tan"), desc: "Personalised sling bags and ladies wallets",
+      children: [["Sling Bags", "sling-bags", P("sling-envelope-pink")], ["Ladies Wallets", "ladies-wallets", P("ladies-long-black")]] },
+    { name: "Keychains", slug: "keychains", icon: "Key", image: C("keychain-couple-heart"), desc: "Name keychains in leather, steel and acrylic", children: [] },
+    { name: "Bottles & Mugs", slug: "bottles-mugs", icon: "CupSoda", image: C("bottle-temperature-black"), desc: "Engraved bottles, tumblers and mugs", children: [] },
+    { name: "Combos & Corporate", slug: "gift-sets", icon: "Briefcase", image: C("combo-men-box"), desc: "Gift combos and corporate welcome kits",
+      children: [["Gift Combos", "combos", C("combo-wallet-belt")], ["Corporate Gifts", "corporate", C("corporate-kit")]] },
+    { name: "More Gifts", slug: "gifts", icon: "Gift", image: C("gift-stack"), desc: "Photo gifts, passport covers, pens, rakhi and more",
+      children: [["Photo Gifts", "photo-gifts", C("photo-collage-frame")], ["Passport Covers", "passport-covers", C("passport-cover-pair")], ["Pens & Desk", "pens-desk", C("pen-gold-flake")],
+        ["Rakhi & Bracelets", "rakhi-bracelets", C("rakhi")], ["Doctor Gifts", "doctor-gifts", C("doctor-gifts")], ["Custom Apparel", "apparel", ""]] },
   ];
   const catId: Record<string, string> = {};
   let order = 0;
   for (const t of tree) {
-    const parent = await db.category.create({ data: { name: t.name, slug: t.slug, icon: t.icon, sortOrder: order++, description: `Shop ${t.name} at Swipecart` } });
+    const parent = await db.category.create({ data: { name: t.name, slug: t.slug, icon: t.icon, image: t.image, description: t.desc, sortOrder: order++ } });
     catId[t.slug] = parent.id;
-    for (const [name, slug] of t.children) {
-      const c = await db.category.create({ data: { name, slug, parentId: parent.id, sortOrder: order++ } });
-      catId[slug] = c.id;
+    for (const [name, slug, image] of t.children) {
+      catId[slug] = (await db.category.create({ data: { name, slug, image: image || null, parentId: parent.id, sortOrder: order++, description: `Personalised ${name.toLowerCase()} at Swipecart` } })).id;
     }
   }
 
   console.log("Creating products…");
   const created: Prisma.ProductGetPayload<{ include: { variants: true } }>[] = [];
-  for (const [i, p] of products.entries()) {
+  for (const [i, p] of ITEMS.entries()) {
     const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const rating = Math.round((3.8 + ((i * 37) % 12) / 10) * 10) / 10;
+    const colors = p.colors ?? [[null as unknown as string, null]];
+    const gallery = [...new Set([...(p.images ?? []), ...colors.map(([, img]) => img).filter((x): x is string => !!x)])];
     const prod = await db.product.create({
       data: {
-        name: p.name, slug, description: p.desc, brand: p.brand ?? "Swipecart", price: p.price, mrp: p.mrp,
-        mockup: p.mockup, categoryId: catId[p.cat], isFeatured: !!p.featured, tags: p.tags,
+        name: p.name, slug, description: p.desc, brand: "Swipecart", price: p.price, mrp: p.mrp,
+        mockup: p.mockup ?? null, images: JSON.stringify(p.mockup ? [] : gallery),
+        categoryId: catId[p.cat], isFeatured: !!p.featured, isNew: !!p.isNew, tags: p.tags,
         customizable: !!p.custom, customization: p.custom ?? "{}",
         highlights: JSON.stringify(p.highlights), specs: JSON.stringify(p.specs),
-        rating: Math.min(rating, 4.9), reviewCount: 0, soldCount: 50 + ((i * 131) % 900),
-        // first 6 products are "new arrivals" (added in the last week), the rest are older
-        createdAt: new Date(Date.now() - (i < 6 ? i + 1 : 45 + i * 3) * 864e5),
+        soldCount: 40 + ((i * 137) % 1100),
+        createdAt: new Date(Date.now() - (p.isNew ? 2 + (i % 5) : 40 + i * 4) * DAY),
+        metaDescription: `${p.name} — ${p.desc.slice(0, 110)}`,
         variants: {
-          create: p.colors.flatMap((color) =>
+          create: colors.flatMap(([color, img], ci) =>
             (p.sizes ?? [null]).map((size) => ({
-              sku: `SC-${String(i + 1).padStart(3, "0")}-${color.replace(/\s/g, "").slice(0, 4).toUpperCase()}${size ? "-" + size.replace(/\s/g, "") : ""}`,
-              color, colorHex: COLORS[color], size,
-              stock: (i + color.length + (size?.length ?? 0)) % 9 === 0 ? 0 : 5 + ((i * 7 + color.length * 3) % 40),
-              priceDelta: size === "XXL" ? p.xxlDelta ?? 0 : 0,
+              sku: `SC-${String(i + 1).padStart(3, "0")}${color ? "-" + color.replace(/\s/g, "").slice(0, 4).toUpperCase() : ""}${size ? "-" + size : ""}`,
+              color: color ?? null, colorHex: color ? HEX[color] ?? "#cccccc" : null, image: img, size,
+              // a few variants low/out of stock so inventory alerts have something to show
+              stock: (i + ci) % 11 === 5 ? 0 : (i + ci) % 7 === 3 ? 3 : 12 + ((i * 7 + ci * 5) % 60),
+              priceDelta: size === "XXL" ? 50 : 0,
             })),
           ),
         },
@@ -147,125 +270,211 @@ async function main() {
     });
     created.push(prod);
   }
+  const bySlug = (frag: string) => created.find((p) => p.slug.includes(frag))!;
 
-  console.log("Creating users…");
-  const admin = await db.user.create({ data: { name: "Store Admin", email: "admin@swipecart.in", phone: "9999999999", role: "ADMIN", referralCode: "ADMIN01", password: await bcrypt.hash("admin123", 10) } });
+  console.log("Creating customers…");
+  const hash = await bcrypt.hash("demo123", 10);
+  await db.user.create({ data: { name: "Store Admin", email: "admin@swipecart.in", phone: "9999999999", role: "ADMIN", referralCode: "ADMIN01", password: await bcrypt.hash("admin123", 10) } });
   const demo = await db.user.create({
     data: {
-      name: "Aarav Sharma", email: "demo@swipecart.in", phone: "9876543210", password: await bcrypt.hash("demo123", 10), referralCode: "AARAV100", walletBalance: 150,
-      walletTx: { create: [{ amount: 150, type: "REFERRAL_BONUS", note: "Priya Verma placed her first order" }] },
+      name: "Aarav Sharma", email: "demo@swipecart.in", phone: "9876543210", password: hash, referralCode: "AARAV100", walletBalance: 250,
+      createdAt: new Date(Date.now() - 120 * DAY),
       addresses: { create: [
         { label: "Home", fullName: "Aarav Sharma", phone: "9876543210", line1: "B-42, Lajpat Nagar II", landmark: "Near Central Market", city: "New Delhi", state: "Delhi", pincode: "110024", isDefault: true },
-        { label: "Work", fullName: "Aarav Sharma", phone: "9876543210", line1: "Tower C, DLF Cyber City", city: "Gurugram", state: "Haryana", pincode: "122002" },
+        { label: "Office", fullName: "Aarav Sharma", phone: "9876543210", line1: "Tower C, 5th floor, DLF Cyber City", city: "Gurugram", state: "Haryana", pincode: "122002" },
       ] },
     },
   });
-  void admin;
-
-  console.log("Creating reviews…");
-  const reviewers = await Promise.all(["Priya", "Rohit", "Sneha", "Karan"].map(async (n, i) =>
-    db.user.create({ data: { name: `${n} ${["Verma", "Gupta", "Iyer", "Singh"][i]}`, email: `${n.toLowerCase()}@example.com`, password: await bcrypt.hash("password", 10), referralCode: `${n.toUpperCase()}${i}7`, referredById: i < 2 ? demo.id : null } })));
-  const comments = [
-    [5, "Loved it!", "Print quality is excellent and delivery was on time. My sister loved the gift."],
-    [4, "Good quality", "Fabric feels premium. Colour is exactly as shown."],
-    [5, "Perfect gift", "Customisation came out exactly like the preview. Highly recommend."],
-    [4, "Value for money", "Nice packaging, slightly delayed but worth it."],
+  const people = [
+    ["Priya Verma", "Mumbai", "Maharashtra", "400050"], ["Rohit Gupta", "Jaipur", "Rajasthan", "302017"], ["Sneha Iyer", "Bengaluru", "Karnataka", "560034"],
+    ["Karan Singh", "Chandigarh", "Chandigarh", "160017"], ["Ananya Das", "Kolkata", "West Bengal", "700019"], ["Vikram Patel", "Ahmedabad", "Gujarat", "380015"],
+    ["Meera Nair", "Kochi", "Kerala", "682016"], ["Arjun Reddy", "Hyderabad", "Telangana", "500081"], ["Pooja Mishra", "Lucknow", "Uttar Pradesh", "226010"],
+    ["Rahul Mehta", "Pune", "Maharashtra", "411001"], ["Neha Kapoor", "Noida", "Uttar Pradesh", "201301"], ["Sahil Khan", "Indore", "Madhya Pradesh", "452001"],
   ] as const;
-  for (const p of created.slice(0, 12)) {
-    const n = 2 + (p.name.length % 3);
+  const customers = [];
+  for (const [i, [name, city, state, pin]] of people.entries()) {
+    const first = name.split(" ")[0];
+    customers.push(await db.user.create({ data: {
+      name, email: `${first.toLowerCase()}@example.com`, phone: `98${String(10000000 + i * 1234567).slice(0, 8)}`, password: hash,
+      referralCode: `${first.toUpperCase().slice(0, 5)}${10 + i}`, referredById: i < 3 ? demo.id : null, createdAt: new Date(Date.now() - (90 - i * 6) * DAY),
+      walletBalance: i < 3 ? 100 : 0,
+      walletTx: i < 3 ? { create: [{ amount: 100, type: "SIGNUP_BONUS", note: "Welcome bonus for joining with a referral code" }] } : undefined,
+      addresses: { create: [{ label: "Home", fullName: name, phone: `98${String(10000000 + i * 1234567).slice(0, 8)}`, line1: `${12 + i * 7}, ${pick(["MG Road", "Park Street", "Station Road", "Lake View", "Civil Lines", "Sector 18"])}`, city, state, pincode: pin, isDefault: true }] },
+    } }));
+  }
+  await db.walletTransaction.createMany({ data: [
+    { userId: demo.id, amount: 150, type: "REFERRAL_BONUS", note: "Priya Verma's first order was delivered", createdAt: new Date(Date.now() - 40 * DAY) },
+    { userId: demo.id, amount: 150, type: "REFERRAL_BONUS", note: "Rohit Gupta's first order was delivered", createdAt: new Date(Date.now() - 20 * DAY) },
+    { userId: demo.id, amount: -50, type: "ORDER_PAYMENT", note: "Used on order SC2611280007", createdAt: new Date(Date.now() - 20 * DAY) },
+  ] });
+
+  console.log("Creating reviews & testimonials…");
+  const REVIEWS = [
+    [5, "Absolutely loved it!", "The name plate looks premium and the charm is exactly as in the chart. My husband loved it."],
+    [5, "Perfect gift", "Ordered for my brother's birthday — packaging was beautiful and delivery was on time."],
+    [4, "Good quality", "Leather feels soft and the stitching is neat. Colour is exactly as shown in the photo."],
+    [5, "Worth every rupee", "Second time ordering from Swipecart. Personalisation is always spot on."],
+    [4, "Nice, slightly delayed", "Product is great, delivery took one extra day but customer support kept me updated on WhatsApp."],
+    [5, "Superb finishing", "Engraving is sharp and clean. Looks way more expensive than the price."],
+    [3, "Okay", "Product is fine but the box was slightly dented. Item itself was perfect."],
+  ] as const;
+  for (const [i, p] of created.entries()) {
+    const n = i % 6 === 5 ? 0 : 2 + (i % 4);
     let sum = 0;
     for (let k = 0; k < n; k++) {
-      const [rating, title, comment] = comments[(k + p.name.length) % comments.length];
+      const [rating, title, comment] = REVIEWS[(i + k * 3) % REVIEWS.length];
       sum += rating;
-      await db.review.create({ data: { productId: p.id, userId: reviewers[k].id, rating, title, comment } });
+      await db.review.create({ data: { productId: p.id, userId: customers[(i + k) % customers.length].id, rating, title, comment, createdAt: new Date(Date.now() - (3 + k * 5 + (i % 9)) * DAY),
+        adminReply: rating === 3 ? "Sorry about the box! We've improved our outer packaging — thank you for the feedback." : null } });
     }
-    await db.product.update({ where: { id: p.id }, data: { rating: Math.round((sum / n) * 10) / 10, reviewCount: n } });
+    if (n) await db.product.update({ where: { id: p.id }, data: { rating: Math.round((sum / n) * 10) / 10, reviewCount: n } });
+  }
+  await db.testimonial.createMany({ data: [
+    { name: "Ritika Sharma", city: "Delhi", rating: 5, image: "/images/demo/brand/testimonial-1.webp", sortOrder: 1, text: "Gifted the croco wallet with my husband's name on our anniversary — he hasn't stopped showing it off! The quality is amazing for the price." },
+    { name: "Aditya Verma", city: "Mumbai", rating: 5, image: "/images/demo/brand/testimonial-2.webp", sortOrder: 2, text: "Ordered 50 corporate welcome kits with our logo. Everything arrived on time and perfectly engraved. Will order again for Diwali." },
+    { name: "Sana Qureshi", city: "Bengaluru", rating: 5, image: "/images/demo/brand/testimonial-3.webp", sortOrder: 3, text: "The envelope sling bag in baby pink is so pretty. Loved the charm options — I chose the butterfly." },
+    { name: "Manish Joshi", city: "Jaipur", rating: 4, image: "/images/demo/brand/testimonial-4.webp", sortOrder: 4, text: "Tumbler keeps water cold all day in the Jaipur heat. Engraving is very neat." },
+    { name: "Kavya Menon", city: "Kochi", rating: 5, image: "/images/demo/brand/testimonial-5.webp", sortOrder: 5, text: "Customer support on WhatsApp helped me choose the right charm. Super quick delivery!" },
+  ] });
+
+  console.log("Creating coupons, add-ons, banners…");
+  const in90 = new Date(Date.now() + 90 * DAY);
+  await db.coupon.createMany({ data: [
+    { code: "WELCOME10", description: "10% off on your first order (max ₹200)", type: "PERCENT", value: 10, maxDiscount: 200, firstOrder: true, expiresAt: in90, usedCount: 38 },
+    { code: "FLAT100", description: "Flat ₹100 off on orders above ₹999", type: "FLAT", value: 100, minOrder: 999, perUser: 3, expiresAt: in90, usedCount: 21 },
+    { code: "COMBO20", description: "20% off on orders above ₹1499 (max ₹500)", type: "PERCENT", value: 20, minOrder: 1499, maxDiscount: 500, perUser: 2, expiresAt: in90, usedCount: 9 },
+    { code: "FREESHIP", description: "Free shipping on any order", type: "FREESHIP", value: 0, perUser: 5, expiresAt: in90, usedCount: 14 },
+    { code: "DIWALI50", description: "Diwali offer (expired)", type: "PERCENT", value: 50, expiresAt: new Date(Date.now() - DAY) },
+  ] });
+  const customs = created.filter((p) => p.customizable);
+  await db.addOn.create({ data: { name: "Premium gift box", description: "Magnetic rigid box with ribbon", price: 99, applyToAll: true, sortOrder: 1 } });
+  await db.addOn.create({ data: { name: "Greeting card", description: "Card printed with your gift message", price: 49, applyToAll: true, sortOrder: 2 } });
+  await db.addOn.create({ data: { name: "Ferrero Rocher (3 pcs)", description: "Chocolates packed with your gift", price: 199, sortOrder: 3, products: { connect: customs.map((p) => ({ id: p.id })) } } });
+  await db.addOn.create({ data: { name: "Express dispatch (24h)", description: "Personalised and shipped within 24 hours", price: 79, sortOrder: 4, products: { connect: customs.map((p) => ({ id: p.id })) } } });
+  await db.addOn.create({ data: { name: "Extra charm", description: "Add a second charm of your choice", price: 59, sortOrder: 5, products: { connect: created.filter((p) => p.customization.includes('"charm"')).map((p) => ({ id: p.id })) } } });
+  await db.banner.createMany({ data: [
+    { title: "Best of the month — super sale", image: "/images/demo/banners/customised-gifts.webp", link: "/shop?sort=popular", ctaText: "", textOverlay: false, sortOrder: 1 },
+    { title: "Personalised photo gifts", image: "/images/demo/banners/best-of-month-mug.webp", link: "/category/gifts", ctaText: "", textOverlay: false, sortOrder: 2 },
+    { title: "Sale — up to 50% off", image: "/images/demo/banners/sale-boxing-day.webp", link: "/shop?disc=40", ctaText: "", textOverlay: false, sortOrder: 3 },
+  ] });
+
+  console.log("Creating orders…");
+  const STEP_NOTES: Record<string, [string, string?]> = {
+    PLACED: ["Order placed successfully"], CONFIRMED: ["Seller confirmed your order"], PACKED: ["Personalised, quality-checked & packed", "Swipecart Studio, New Delhi"],
+    SHIPPED: ["Shipped via Delhivery", "Okhla Hub, New Delhi"], OUT_FOR_DELIVERY: ["Out for delivery — agent will call before arriving"], DELIVERED: ["Delivered"],
+  };
+  const FLOW = ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"];
+  let orderSeq = 1;
+  type Line = { p: (typeof created)[number]; qty?: number; color?: string; text?: string; charm?: number; font?: string };
+  const mkOrder = async (u: { id: string; name: string; phone: string | null }, addr: { city: string; state: string; pincode: string; line1: string }, status: string, daysAgo: number, items: Line[], opts: { pay?: "COD" | "RAZORPAY"; coupon?: [string, number]; wallet?: number; giftWrap?: boolean; msg?: string } = {}) => {
+    const placed = new Date(Date.now() - daysAgo * DAY - (orderSeq % 7) * 3600e3);
+    const lines = items.map(({ p, qty = 1, color, text, charm, font }) => {
+      const v = p.variants.find((x) => (color ? x.color === color : true) && x.stock > 0) ?? p.variants[0];
+      let imgs: string[] = []; try { imgs = JSON.parse(p.images); } catch {}
+      const image = v.image ?? imgs[0] ?? (p.mockup ? `/api/mockup/${p.mockup}?c=${(v.colorHex ?? "#ffffff").slice(1)}` : "/placeholder.svg");
+      return { productId: p.id, variantId: v.id, name: p.name, image, color: v.color, size: v.size, quantity: qty, unitPrice: p.price + v.priceDelta,
+        customization: text || charm ? JSON.stringify({ text, font: font ?? "Playfair Display", charm }) : null };
+    });
+    const subtotal = lines.reduce((a, l) => a + l.unitPrice * l.quantity, 0);
+    const discount = opts.coupon?.[1] ?? 0;
+    const shipping = subtotal - discount >= 499 ? 0 : 49;
+    const pay = opts.pay ?? (orderSeq % 3 === 0 ? "RAZORPAY" : "COD");
+    const codFee = pay === "COD" ? 29 : 0;
+    const giftWrap = opts.giftWrap ? 49 : 0;
+    const total = subtotal - discount + shipping + codFee + giftWrap - (opts.wallet ?? 0);
+    const flowIdx = FLOW.indexOf(status);
+    const steps = status === "CANCELLED" ? ["PLACED", "CANCELLED"] : FLOW.slice(0, flowIdx + 1);
+    const num = `SC${placed.toISOString().slice(2, 10).replace(/-/g, "")}${String(orderSeq++).padStart(4, "0")}`;
+    const shipped = flowIdx >= 3;
+    await db.order.create({ data: {
+      orderNumber: num, userId: u.id, status, paymentMethod: pay,
+      paymentStatus: status === "CANCELLED" ? (pay === "RAZORPAY" ? "REFUNDED" : "PENDING") : pay === "RAZORPAY" || status === "DELIVERED" ? "PAID" : "PENDING",
+      paymentRef: pay === "RAZORPAY" ? `pay_${num.slice(-8)}DEMO` : null,
+      subtotal, discount, couponCode: opts.coupon?.[0] ?? null, shipping, codFee, giftWrap, walletUsed: opts.wallet ?? 0, total,
+      giftMessage: opts.msg ?? null, createdAt: placed, updatedAt: placed,
+      address: JSON.stringify({ fullName: u.name, phone: u.phone, ...addr }),
+      courier: shipped ? "Delhivery" : null, awb: shipped ? `DLV${num.slice(-9)}` : null,
+      trackingUrl: shipped ? `https://www.delhivery.com/track-v2/package/DLV${num.slice(-9)}` : null,
+      expectedBy: new Date(placed.getTime() + 5 * DAY),
+      items: { create: lines },
+      events: { create: steps.map((s, k) => ({
+        status: s, note: s === "CANCELLED" ? "Cancelled by customer — refund initiated" : s === "DELIVERED" ? `Delivered to ${u.name.split(" ")[0]}` : STEP_NOTES[s][0],
+        location: s === "OUT_FOR_DELIVERY" || s === "DELIVERED" ? addr.city : STEP_NOTES[s]?.[1], createdAt: new Date(placed.getTime() + k * 18 * 3600e3),
+      })) },
+    } });
+    return num;
+  };
+
+  // The demo customer's account shows one order in every stage
+  const home = { line1: "B-42, Lajpat Nagar II", city: "New Delhi", state: "Delhi", pincode: "110024" };
+  await mkOrder(demo, home, "DELIVERED", 32, [{ p: bySlug("men-s-leather-wallet"), color: "Tan", text: "AARAV", charm: 2 }, { p: bySlug("leather-keychain"), text: "Aarav" }], { pay: "RAZORPAY", coupon: ["WELCOME10", 69] });
+  await mkOrder(demo, home, "DELIVERED", 20, [{ p: bySlug("envelope-sling"), color: "Baby Pink", text: "Riya", charm: 36 }], { giftWrap: true, msg: "Happy birthday Riya! Love, Aarav", wallet: 50 });
+  await mkOrder(demo, home, "CANCELLED", 12, [{ p: bySlug("smart-temperature-bottle"), color: "Black", text: "Aarav" }], { pay: "RAZORPAY" });
+  await mkOrder(demo, home, "SHIPPED", 3, [{ p: bySlug("croco-texture"), color: "Black", text: "Papa", charm: 13 }, { p: bySlug("gold-flake-pen"), text: "Papa" }]);
+  await mkOrder(demo, { line1: "Tower C, 5th floor, DLF Cyber City", city: "Gurugram", state: "Haryana", pincode: "122002" }, "OUT_FOR_DELIVERY", 2, [{ p: bySlug("tumbler-890"), text: "Aarav S." }], { pay: "RAZORPAY" });
+  await mkOrder(demo, home, "PACKED", 1, [{ p: bySlug("couple-name-wallet"), color: "Green", text: "Aarav ❤ Riya", charm: 57 }, { p: bySlug("couple-name-heart"), text: "Aarav ❤ Riya" }], { giftWrap: true, msg: "Happy anniversary!" });
+  await mkOrder(demo, home, "PLACED", 0, [{ p: bySlug("custom-name-printed-t-shirt"), text: "AARAV", font: "Bebas Neue" }]);
+
+  // Other customers: ~40 orders spread over the last 30 days for the dashboard & reports
+  const statuses = ["DELIVERED", "DELIVERED", "DELIVERED", "DELIVERED", "SHIPPED", "CONFIRMED", "PACKED", "CANCELLED", "OUT_FOR_DELIVERY", "PLACED"];
+  const buyable = created.filter((p) => p.variants.some((v) => v.stock > 0));
+  for (let k = 0; k < 40; k++) {
+    const c = customers[k % customers.length];
+    const a = await db.address.findFirstOrThrow({ where: { userId: c.id } });
+    const daysAgo = Math.floor((k * 29) / 40) + (k % 3 === 0 ? 0 : 1);
+    const st = daysAgo <= 1 ? pick(["PLACED", "CONFIRMED", "PACKED"]) : daysAgo <= 4 ? pick(["SHIPPED", "OUT_FOR_DELIVERY", "PACKED"]) : pick(statuses);
+    const n = 1 + Math.floor(rnd() * 2);
+    const items: Line[] = Array.from({ length: n }, () => {
+      const p = pick(buyable);
+      return { p, qty: rnd() > 0.85 ? 2 : 1, text: p.customizable ? c.name.split(" ")[0] : undefined, charm: p.customization.includes('"charm"') && rnd() > 0.4 ? 1 + Math.floor(rnd() * 64) : undefined };
+    });
+    await mkOrder(c, { line1: a.line1, city: a.city, state: a.state, pincode: a.pincode }, st, daysAgo, items, k % 5 === 0 ? { coupon: ["FLAT100", 100] } : {});
   }
 
-  console.log("Creating coupons…");
-  const in90 = new Date(Date.now() + 90 * 864e5);
-  await db.coupon.createMany({ data: [
-    { code: "WELCOME10", description: "10% off on your first order (max ₹200)", type: "PERCENT", value: 10, maxDiscount: 200, firstOrder: true, expiresAt: in90 },
-    { code: "FLAT100", description: "Flat ₹100 off on orders above ₹999", type: "FLAT", value: 100, minOrder: 999, perUser: 3, expiresAt: in90 },
-    { code: "GIFT20", description: "20% off on gifts above ₹1499 (max ₹500)", type: "PERCENT", value: 20, minOrder: 1499, maxDiscount: 500, perUser: 2, expiresAt: in90 },
-    { code: "FREESHIP", description: "Free shipping on any order", type: "FREESHIP", value: 0, perUser: 5, expiresAt: in90 },
-    { code: "DIWALI50", description: "Expired festive offer", type: "PERCENT", value: 50, expiresAt: new Date(Date.now() - 864e5) },
-  ] });
-
-
-  console.log("Creating add-ons, banners, enquiries…");
-  const gifts = created.filter((p) => p.customizable);
-  await db.addOn.create({ data: { name: "Premium gift box", description: "Rigid box with ribbon & tissue", price: 99, applyToAll: true, sortOrder: 1 } });
-  await db.addOn.create({ data: { name: "Greeting card", description: "Printed card with your gift message", price: 49, applyToAll: true, sortOrder: 2 } });
-  await db.addOn.create({ data: { name: "Ferrero Rocher (3 pcs)", description: "Chocolates packed with your gift", price: 199, sortOrder: 3, products: { connect: gifts.map((p) => ({ id: p.id })) } } });
-  await db.addOn.create({ data: { name: "Express printing (24h)", description: "Jump the queue — printed within 24 hours", price: 79, sortOrder: 4, products: { connect: gifts.map((p) => ({ id: p.id })) } } });
-  await db.addOn.create({ data: { name: "Fairy light string", description: "Warm LED lights to decorate frames & cushions", price: 149, sortOrder: 5, products: { connect: created.filter((p) => ["frame", "cushion"].includes(p.mockup ?? "")).map((p) => ({ id: p.id })) } } });
-
-  await db.banner.createMany({ data: [
-    { title: "Your name. Your tee.", subtitle: "Custom printed t-shirts & hoodies from ₹449 — preview before you buy", image: "/images/banners/custom-tees.webp", link: "/category/men", ctaText: "Design yours", sortOrder: 1 },
-    { title: "Gifts that say it all", subtitle: "Photo mugs, cushions & frames — made with love, delivered fast", image: "/images/banners/photo-gifts.webp", link: "/category/gifts", ctaText: "Shop gifts", sortOrder: 2 },
-    { title: "Corporate gifting", subtitle: "Bulk orders with your logo. Get a quote within 24 hours.", image: "/images/banners/corporate.webp", link: "/enquiry?type=BULK", ctaText: "Get a quote", sortOrder: 3 },
-  ] });
-
+  console.log("Wishlist, enquiries, newsletter, content…");
+  for (const frag of ["premium-croco-embossed", "flap-sling", "corporate-welcome-kit", "led-heart-photo-frame"]) await db.wishlistItem.create({ data: { userId: demo.id, productId: bySlug(frag).id } });
   await db.enquiry.createMany({ data: [
-    { type: "BULK", productId: created[19].id, name: "Neha Kapoor", phone: "9811122233", email: "neha@acme.in", quantity: 120, message: "Need 120 team t-shirts with logo for our offsite on 10 Jan. Sizes mixed.", status: "NEW" },
-    { type: "PRODUCT", productId: created[11].id, name: "Rahul Mehta", phone: "9898989898", message: "Can you make the frame in 12x18 size?", status: "CONTACTED", adminNote: "Quoted ₹1,299 on WhatsApp" },
-    { type: "GENERAL", name: "Sana Ali", phone: "9001122334", email: "sana@example.com", message: "Do you deliver to Port Blair?", status: "CLOSED" },
+    { type: "BULK", productId: bySlug("corporate-welcome-kit").id, name: "Neha Kapoor", phone: "9811122233", email: "neha@acmetech.in", quantity: 120, message: "Need 120 welcome kits with our logo for new joiners in January. Please share best price and timeline.", status: "NEW", details: "Product: Corporate Welcome Kit · Qty 120" },
+    { type: "BULK", productId: bySlug("leather-keychain").id, name: "Rahul Mehta", phone: "9898989898", email: "rahul@weddingco.in", quantity: 300, message: "300 leather keychains with couple names for a wedding return gift.", status: "CONTACTED", adminNote: "Quoted ₹129/pc, sample sent on WhatsApp" },
+    { type: "PRODUCT", productId: bySlug("envelope-sling").id, name: "Sana Ali", phone: "9001122334", message: "Is the baby pink sling available with a gold chain strap?", status: "CONVERTED", adminNote: "Ordered with custom chain" },
+    { type: "GENERAL", name: "Imran Shaikh", phone: "9123498765", email: "imran@example.com", message: "Do you deliver to Port Blair? How many days?", status: "NEW" },
+    { type: "PRODUCT", productId: bySlug("men-s-leather-wallet").id, name: "Deepak Yadav", phone: "9555512345", message: "Can I get two charms on the same wallet?", status: "CLOSED", adminNote: "Suggested the Extra charm add-on" },
+  ] });
+  await db.newsletterSubscriber.createMany({ data: ["priya@example.com", "rohit@example.com", "sneha@example.com", "karan@example.com", "giftlover@example.com", "office@acmetech.in"].map((email, i) => ({ email, createdAt: new Date(Date.now() - i * 4 * DAY) })) });
+  await db.page.createMany({ data: DEFAULT_PAGES });
+  await db.setting.createMany({ data: [
+    { key: "announcement", value: "Free shipping above ₹499 · Use WELCOME10 for 10% off your first order" },
+    { key: "email", value: "support@swipecart.in" },
+    { key: "phone", value: "+91 70117 04898" },
+    { key: "whatsapp", value: "917011704898" },
+    { key: "address", value: "Delhi NCR, India" },
+    { key: "instagram", value: "https://www.instagram.com/swipecart.in" },
+    { key: "facebook", value: "https://www.facebook.com/people/swipecart/61557251518760/" },
+    { key: "supportHours", value: "Mon–Sat, 10am–7pm" },
   ] });
 
   console.log("Creating 30 days of sample traffic…");
-  const paths = ["/", "/", "/", "/shop", "/category/gifts", "/category/men", "/category/women", "/compare", "/cart", "/checkout", "/track",
-    ...created.slice(0, 10).map((p) => `/product/${p.slug}`)];
-  const refs = [null, null, "https://www.google.com/", "https://www.instagram.com/", "https://www.facebook.com/", "https://wa.me/"];
+  const paths = ["/", "/", "/", "/shop", "/category/wallets", "/category/women", "/category/keychains", "/category/bottles-mugs", "/category/gift-sets", "/cart", "/checkout", "/track",
+    ...created.filter((p) => p.isFeatured).map((p) => `/product/${p.slug}`)];
+  const refs = [null, null, "https://www.google.com/", "https://www.instagram.com/", "https://www.instagram.com/", "https://www.facebook.com/", "https://wa.me/"];
   const devices = ["mobile", "mobile", "mobile", "desktop", "tablet"];
-  let seedN = 7;
-  const rnd = () => ((seedN = (seedN * 9301 + 49297) % 233280) / 233280);
   for (let d = 29; d >= 0; d--) {
-    const visitors = 25 + Math.floor(rnd() * 40) + (29 - d);
+    const visitors = 30 + Math.floor(rnd() * 40) + (29 - d);
     for (let v = 0; v < visitors; v++) {
-      const at = new Date(Date.now() - d * 864e5 - rnd() * 20 * 3600e3);
+      const at = new Date(Date.now() - d * DAY - rnd() * 20 * 3600e3);
       const views = 1 + Math.floor(rnd() * 5);
       await db.visitor.create({ data: {
         id: `seed-${d}-${v}`, firstSeen: at, lastSeen: new Date(at.getTime() + views * 40e3),
-        device: devices[Math.floor(rnd() * devices.length)], browser: rnd() > 0.3 ? "Chrome" : "Safari", referrer: refs[Math.floor(rnd() * refs.length)],
-        views: { create: Array.from({ length: views }, (_, k) => ({ path: paths[Math.floor(rnd() * paths.length)], createdAt: new Date(at.getTime() + k * 40e3) })) },
+        device: pick(devices), browser: rnd() > 0.3 ? "Chrome" : "Safari", referrer: pick(refs),
+        views: { create: Array.from({ length: views }, (_, k) => ({ path: pick(paths), createdAt: new Date(at.getTime() + k * 40e3) })) },
       } });
     }
   }
 
-  console.log("Creating demo orders…");
-  const mkOrder = async (num: string, status: string, daysAgo: number, items: { p: (typeof created)[number]; qty: number; text?: string }[], steps: [string, string, string?][]) => {
-    const placed = new Date(Date.now() - daysAgo * 864e5);
-    const lines = items.map(({ p, qty, text }) => {
-      const v = p.variants.find((x) => x.stock > 0)!;
-      return { productId: p.id, variantId: v.id, name: p.name, image: `/api/mockup/${p.mockup}?c=${v.colorHex!.slice(1)}`, color: v.color, size: v.size, quantity: qty, unitPrice: p.price + v.priceDelta,
-        customization: text ? JSON.stringify({ text, font: "Pacifico", textColor: "#dc2626" }) : null };
-    });
-    const subtotal = lines.reduce((a, l) => a + l.unitPrice * l.quantity, 0);
-    const shipping = subtotal >= 499 ? 0 : 49;
-    await db.order.create({ data: {
-      orderNumber: num, userId: demo.id, status, paymentMethod: "COD", paymentStatus: status === "DELIVERED" ? "PAID" : "PENDING",
-      subtotal, shipping, codFee: 29, total: subtotal + shipping + 29, createdAt: placed,
-      address: JSON.stringify({ fullName: "Aarav Sharma", phone: "9876543210", line1: "B-42, Lajpat Nagar II", city: "New Delhi", state: "Delhi", pincode: "110024" }),
-      courier: daysAgo > 1 ? "Delhivery" : null, awb: daysAgo > 1 ? "DLV" + num.slice(-8) : null,
-      expectedBy: new Date(placed.getTime() + 4 * 864e5),
-      items: { create: lines },
-      events: { create: steps.map(([s, note, loc], i) => ({ status: s, note, location: loc, createdAt: new Date(placed.getTime() + i * 20 * 3600e3) })) },
-    } });
-  };
-  await mkOrder("SC2612010001", "DELIVERED", 16, [{ p: created[8], qty: 2, text: "Happy Birthday Maa" }, { p: created[11], qty: 1 }], [
-    ["PLACED", "Order placed successfully"], ["CONFIRMED", "Seller confirmed your order"], ["PACKED", "Customised & packed", "Okhla, New Delhi"],
-    ["SHIPPED", "Shipped via Delhivery", "Okhla Hub"], ["OUT_FOR_DELIVERY", "Out for delivery", "Lajpat Nagar"], ["DELIVERED", "Delivered to Aarav", "New Delhi"]]);
-  await mkOrder("SC2612140002", "SHIPPED", 3, [{ p: created[0], qty: 1, text: "AARAV" }], [
-    ["PLACED", "Order placed successfully"], ["CONFIRMED", "Seller confirmed your order"], ["PACKED", "Printed & packed", "Okhla, New Delhi"], ["SHIPPED", "In transit", "Gurugram Hub"]]);
-  await mkOrder("SC2612160003", "PLACED", 0, [{ p: created[14], qty: 1, text: "Aarav" }], [["PLACED", "Order placed successfully"]]);
-
-  await db.page.createMany({ data: DEFAULT_PAGES });
-  await db.newsletterSubscriber.createMany({ data: ["priya.k@example.com", "rahul.m@example.com", "neha.s@example.com"].map((email) => ({ email })) });
-
-  console.log("✔ Seed complete");
-  console.log("  Admin: admin@swipecart.in / admin123");
-  console.log("  Customer: demo@swipecart.in / demo123");
+  console.log("✔ Demo data ready");
+  console.log(`  ${created.length} products · ${customers.length + 1} customers · ${orderSeq - 1} orders`);
+  console.log("  Admin:    admin@swipecart.in / admin123  →  /admin/login");
+  console.log("  Customer: demo@swipecart.in / demo123    →  /login (has orders in every status)");
 }
 
 main().finally(() => db.$disconnect());

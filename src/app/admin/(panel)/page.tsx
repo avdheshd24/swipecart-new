@@ -68,7 +68,7 @@ export default async function Dashboard() {
             <p className="mb-3 font-semibold">Low stock alerts</p>
             {lowStock.length === 0 ? <p className="text-sm text-zinc-500">All good!</p> : (
               <ul className="space-y-1.5 text-sm">{lowStock.map((v) => (
-                <li key={v.id} className="flex justify-between"><Link href={`/admin/products/${v.product.id}`} className="truncate hover:text-brand-600">{v.product.name} <span className="text-zinc-400">({[v.color, v.size].filter(Boolean).join("/")})</span></Link><span className={v.stock === 0 ? "font-semibold text-rose-600" : "text-orange-600"}>{v.stock}</span></li>
+                <li key={v.id} className="flex justify-between"><Link href={`/admin/products/${v.product.id}`} className="truncate hover:text-brand-600">{v.product.name} {(v.color || v.size) && <span className="text-zinc-400">({[v.color, v.size].filter(Boolean).join("/")})</span>}</Link><span className={v.stock === 0 ? "font-semibold text-rose-600" : "text-orange-600"}>{v.stock}</span></li>
               ))}</ul>
             )}
           </div>

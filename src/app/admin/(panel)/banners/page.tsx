@@ -12,11 +12,11 @@ export default async function Banners({ searchParams }: { searchParams: Promise<
     <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
       <div>
         <h1 className="text-2xl font-bold">Home page banners</h1>
-        <p className="mb-4 text-sm text-zinc-600">Upload any size — images are cropped to fit the slider on desktop and mobile. Title & text are shown over the image so they stay readable and searchable.</p>
+        <p className="mb-4 text-sm text-zinc-600">Upload any size — images are cropped to fit the slider on desktop and mobile. Recommended size 1600 × 400 (4:1). If your banner artwork already contains the text, untick “Show title over image”.</p>
         <div className="space-y-3">
           {list.map((x) => (
             <div key={x.id} className="card overflow-hidden">
-              <div className="relative aspect-[16/6] bg-zinc-100"><Img src={x.image} alt={x.title} sizes="700px" /></div>
+              <div className="relative aspect-[4/1] bg-zinc-100"><Img src={x.image} alt={x.title} sizes="700px" /></div>
               <div className="flex items-center gap-3 p-3 text-sm">
                 <div className="flex-1"><p className="font-semibold">{x.title} {!x.isActive && <span className="text-xs text-zinc-400">(hidden)</span>}</p><p className="text-xs text-zinc-500">{x.subtitle} → {x.link}</p></div>
                 <a href={`?edit=${x.id}`} className="text-xs font-semibold">Edit</a>
@@ -37,6 +37,7 @@ export default async function Banners({ searchParams }: { searchParams: Promise<
           <label className="block"><span className="label">Link</span><input name="link" defaultValue={b?.link ?? "/shop"} className="input" /></label>
           <label className="block"><span className="label">Order</span><input name="sortOrder" type="number" defaultValue={b?.sortOrder ?? list.length + 1} className="input" /></label>
         </div>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="textOverlay" defaultChecked={b?.textOverlay ?? true} className="accent-brand-600" />Show title &amp; button over image</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isActive" defaultChecked={b?.isActive ?? true} className="accent-brand-600" />Active</label>
         <div className="flex gap-2"><button className="btn-primary">Save banner</button>{b && <a href="/admin/banners" className="btn-ghost">New</a>}</div>
       </form>

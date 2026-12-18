@@ -1,6 +1,8 @@
 export type CustomizationConfig = {
   text?: { enabled: boolean; label?: string; maxLength?: number; fonts?: string[]; colors?: string[] };
   photo?: { enabled: boolean; label?: string };
+  charm?: { enabled: boolean; label?: string; image?: string; count: number }; // numbered charm chart
+  nameplate?: boolean;       // preview the text on a metal name plate (wallets, bags…)
   extraPrice?: number;       // charged once per unit when the buyer customizes
   giftWrap?: boolean;        // allow gift wrapping
   giftMessage?: boolean;     // allow gift note
@@ -11,6 +13,7 @@ export type CustomizationValue = {
   font?: string;
   textColor?: string;
   photo?: string;            // uploaded file URL
+  charm?: number;            // chosen charm number from the chart
   placement?: "front" | "back";
 };
 

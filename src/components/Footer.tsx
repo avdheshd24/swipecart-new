@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "./Logo";
 import { ShieldCheck, Truck, RotateCcw, Headphones, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 import Newsletter from "./Newsletter";
 import type { PublicSettings } from "./SettingsProvider";
@@ -19,7 +20,7 @@ export default function Footer({ menu, pages, settings: s }: { menu: MenuItem[];
       </div>
       <div className="container-x grid gap-8 py-10 md:grid-cols-5">
         <div className="md:col-span-2">
-          <p className="text-2xl font-bold text-white">swipe<span className="text-brand-500">cart</span></p>
+          <Logo variant="white" className="h-11 w-auto" />
           <p className="mt-2 max-w-sm text-sm">Personalised gifts and custom apparel, printed with love in India. Add your name, photo or message — preview it live before you buy.</p>
           <ul className="mt-4 space-y-1.5 text-sm">
             {s.phone && <li><a href={`tel:${s.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 hover:text-white"><Phone className="size-4" aria-hidden />{s.phone}</a></li>}

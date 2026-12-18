@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, BarChart3, ShoppingCart, MessageSquare, Users, Star, Package, Boxes, FolderTree, Gift, Ticket,
   Image as ImageIcon, Mail, Wallet, FileText, Settings, Store, LogOut, Menu, X, Search, ExternalLink,
+  Quote,
 } from "lucide-react";
 import { adminLogout } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
@@ -32,6 +34,7 @@ const NAV: { title: string; items: Item[] }[] = [
   { title: "Marketing", items: [
     { href: "/admin/coupons", label: "Coupons", icon: Ticket },
     { href: "/admin/banners", label: "Home banners", icon: ImageIcon },
+    { href: "/admin/testimonials", label: "Testimonials", icon: Quote },
     { href: "/admin/wallet", label: "Referrals & wallet", icon: Wallet },
     { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
   ] },
@@ -52,8 +55,7 @@ export default function AdminShell({ user, badges, live, children }: { user: { n
   const sidebar = (
     <nav aria-label="Admin" className="flex h-full flex-col">
       <Link href="/admin" className="flex items-center gap-2 px-5 py-4 text-lg font-bold text-white">
-        <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm">S</span>
-        swipe<span className="-ml-2 text-brand-400">cart</span>
+        <Logo variant="white" className="h-8 w-auto" />
         <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-300">Admin</span>
       </Link>
       <div className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
