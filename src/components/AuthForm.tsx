@@ -36,7 +36,8 @@ export default function AuthForm({ mode, next, refCode }: { mode: "login" | "reg
             {isLogin ? <>New to Swipecart? <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-brand-600">Create an account</Link></>
               : <>Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-brand-600">Login</Link></>}
           </p>
-          {isLogin && <p className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500">Demo: <b>demo@swipecart.in</b> / demo123 · Admin: <b>admin@swipecart.in</b> / admin123</p>}
+          {/* Demo logins are shown only while developing locally, never on the live site */}
+          {isLogin && process.env.NODE_ENV !== "production" && <p className="rounded-lg bg-zinc-50 p-3 text-xs text-zinc-500">Local demo login: <b>demo@swipecart.in</b> / demo123</p>}
         </form>
       </div>
     </div>

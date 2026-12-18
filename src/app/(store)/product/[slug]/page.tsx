@@ -151,7 +151,7 @@ export default async function ProductPage({ params }: Params) {
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r) => <li key={r.id}><ProductCard p={toCard(r)} /></li>)}</ul>
         </section>
       )}
-      <RecentlyViewed exclude={p.id} />
+      <RecentlyViewed exclude={p.id} inset />
     </div>
   );
 }

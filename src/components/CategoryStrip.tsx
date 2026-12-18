@@ -19,7 +19,7 @@ export default function CategoryStrip({ items }: { items: C[] }) {
 
   return (
     <section aria-label="Categories" className="relative mt-3 border-y border-zinc-100 bg-white lg:mt-0">
-      <ul ref={ref} onScroll={sync} className="no-scrollbar flex snap-x snap-proximity scroll-px-4 gap-3 overflow-x-auto px-4 py-4 sm:gap-5 lg:gap-7 lg:px-8 lg:py-5">
+      <ul ref={ref} onScroll={sync} className="strip-edge no-scrollbar flex snap-x snap-proximity gap-3 overflow-x-auto py-4 sm:gap-5 lg:gap-7 lg:py-5">
         {items.map((c) => (
           <li key={c.id} className="shrink-0 snap-start">
             <Link href={`/category/${c.slug}`} className="app-press group flex w-[72px] flex-col items-center gap-1.5 text-center sm:w-24 lg:w-28">

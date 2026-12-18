@@ -102,3 +102,10 @@ html { --bottom-offset: 0px; }
 /* Admin: grid/flex items may shrink below their content, so wide tables scroll inside their card instead of widening the page */
 .admin-main .grid > *, .admin-main .flex-1 { min-width: 0; }
 @keyframes nav-progress { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+/* Full-width scrollers start at the same edge as the page content (container-x), and snapping keeps them there. */
+.strip-edge {
+  --edge: max(1rem, calc((100% - 80rem) / 2 + 1rem));
+  padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge);
+}
+@media (min-width: 640px) { .strip-edge { --edge: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem)); } }

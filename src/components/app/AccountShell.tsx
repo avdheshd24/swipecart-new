@@ -28,7 +28,7 @@ export default function AccountShell({ user, pages, children }: { user: U; pages
               <Link href="/account/profile" className="rounded-full border border-white/40 px-3 py-1 text-xs font-semibold">Edit</Link>
             </div>
           </div>
-          <ul className="-mt-10 mx-3 grid grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-sm">
+          <ul className="-mt-10 mx-4 grid grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-sm">
             {([["/account/orders", "Orders", Package, user.orders], ["/wishlist", "Wishlist", Heart, user.wishlist], ["/account/referral", "Wallet", Wallet, `₹${user.wallet}`], ["/account/addresses", "Addresses", MapPin, null]] as const).map(([h, l, I, v]) => (
               <li key={h}><Link href={h} className="app-press flex flex-col items-center gap-1 rounded-xl py-2 text-center text-[11px] font-semibold text-zinc-700">
                 <span className="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-600"><I className="size-5" aria-hidden /></span>{l}
@@ -50,7 +50,7 @@ export default function AccountShell({ user, pages, children }: { user: U; pages
             {s.phone && <li><a href={`tel:${s.phone.replace(/\s/g, "")}`} className={row}><Phone className="size-5 text-zinc-500" />Call {s.phone}<ChevronRight className="ml-auto size-4 text-zinc-400" /></a></li>}
             {pages.map((p) => <Item key={p.slug} href={`/pages/${p.slug}`} icon={FileText}>{p.title}</Item>)}
           </Group>
-          <form action={logout} className="mx-3 mt-3"><button className="app-press flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-semibold text-rose-600"><LogOut className="size-4" />Logout</button></form>
+          <form action={logout} className="mx-4 mt-3"><button className="app-press flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-semibold text-rose-600"><LogOut className="size-4" />Logout</button></form>
           <p className="mt-4 text-center text-xs text-zinc-500">Swipecart · v1.0</p>
         </div>
       )}
@@ -61,7 +61,7 @@ export default function AccountShell({ user, pages, children }: { user: U; pages
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mx-3 mt-3 overflow-hidden rounded-2xl bg-white">
+    <section className="mx-4 mt-3 overflow-hidden rounded-2xl bg-white">
       <h2 className="px-4 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-zinc-500">{title}</h2>
       <ul className="divide-y divide-zinc-100">{children}</ul>
     </section>

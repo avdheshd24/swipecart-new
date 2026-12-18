@@ -42,7 +42,7 @@ export default async function Home() {
   return (
     <div>
       {plainBanners && <h1 className="sr-only">Swipecart — personalised wallets, bags & gifts with your name</h1>}
-      {banners.length ? <div className="px-3 pt-3 lg:p-0"><div className="overflow-hidden rounded-2xl shadow-sm lg:rounded-none lg:shadow-none"><BannerSlider banners={banners} /></div></div> : <h1 className="container-x py-10 text-3xl font-bold">Personalised gifts with your name</h1>}
+      {banners.length ? <div className="px-4 pt-3 sm:px-6 lg:p-0"><div className="overflow-hidden rounded-2xl shadow-sm lg:rounded-none lg:shadow-none"><BannerSlider banners={banners} /></div></div> : <h1 className="container-x py-10 text-3xl font-bold">Personalised gifts with your name</h1>}
 
       {/* Category circles — full width, swipeable */}
       <CategoryStrip items={circles} />
@@ -149,7 +149,7 @@ export default async function Home() {
       <RecentlyViewed />
 
       {/* Phones have no website footer — the essentials live here and in the Account tab */}
-      <section className="mx-3 mb-4 rounded-2xl bg-white p-4 text-sm lg:hidden" aria-label="Help">
+      <section className="mx-4 mb-4 rounded-2xl bg-white p-4 text-sm lg:hidden" aria-label="Help">
         <p className="font-bold">Need help?</p>
         <p className="mt-0.5 text-xs text-zinc-600">{settings.supportHours}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -177,7 +177,7 @@ function Rail({ title, sub, href, items, tinted }: { title: string; sub?: string
           <Link href={href} className="app-press shrink-0 rounded-full border border-brand-600 px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-600 hover:text-white lg:px-4 lg:py-1.5 lg:text-sm">View all <span className="sr-only">{title}</span></Link>
         </div>
         {/* Phones: swipeable rail; desktop: grid */}
-        <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
+        <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 sm:scroll-px-6 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
           {items.map((p) => <li key={p.id} className="w-[44%] shrink-0 snap-start sm:w-[30%] md:w-auto"><ProductCard p={p} /></li>)}
         </ul>
       </div>
