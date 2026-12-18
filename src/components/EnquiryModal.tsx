@@ -17,8 +17,8 @@ export default function EnquiryModal({ onClose, product, details, type = "PRODUC
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="enq-title" className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid items-end bg-black/50 sm:place-items-center sm:p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="enq-title" className="sheet-up max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 pb-[calc(env(safe-area-inset-bottom)+24px)] sm:max-w-lg sm:rounded-2xl sm:pb-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 id="enq-title" className="text-lg font-bold">Send an enquiry</h2>

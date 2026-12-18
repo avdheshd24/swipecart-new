@@ -17,7 +17,7 @@ export default function PwaRegister() {
   }, []);
   if (!evt) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-zinc-900 p-3 text-white shadow-2xl">
+    <div className="fixed inset-x-3 bottom-[calc(var(--bottom-offset)+12px)] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-zinc-900 p-3 text-white shadow-2xl">
       {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/icon-192.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-xl" />
       <p className="flex-1 text-sm"><b>Install Swipecart</b><br /><span className="text-xs text-zinc-300">Faster shopping, works offline</span></p>
       <button className="btn-primary px-3 py-2" onClick={async () => { await evt.prompt(); setEvt(null); }}><Download className="size-4" />Install</button>

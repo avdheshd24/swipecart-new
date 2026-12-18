@@ -113,10 +113,10 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
   if (mode === "sidebar") return <aside aria-label="Filters" className="hidden lg:block">{body}</aside>;
   return (
     <>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-30 -mx-4 mb-3 flex items-center justify-between gap-3 border-b bg-white px-4 py-2 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
         <p className="flex items-center gap-2 text-sm text-zinc-600">{pending && <Loader2 className="size-4 animate-spin" />}{total} products</p>
         <div className="flex items-center gap-2">
-          <button onClick={() => setOpen(true)} className="btn-outline lg:hidden"><SlidersHorizontal className="size-4" />Filters{chips.length > 0 && ` (${chips.length})`}</button>
+          <button onClick={() => setOpen(true)} className="app-press btn-outline py-2 lg:hidden"><SlidersHorizontal className="size-4" />Filters{chips.length > 0 && ` (${chips.length})`}</button>
           <label className="sr-only" htmlFor="sort">Sort by</label>
           <select id="sort" value={sp.get("sort") ?? "popular"} onChange={(e) => update("sort", e.target.value)} className="input w-auto py-2">
             <option value="popular">Popularity</option>
@@ -137,12 +137,13 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-label="Filters">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-80 max-w-[88%] flex-col bg-white">
-            <div className="flex items-center justify-between border-b p-4"><b>Filters</b><button aria-label="Close filters" onClick={() => setOpen(false)}><X /></button></div>
+          <div className="sheet-up absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)]">
+            <span className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-zinc-300" aria-hidden />
+            <div className="flex items-center justify-between border-b px-4 pb-3 pt-2"><b>Filters</b><button aria-label="Close filters" onClick={() => setOpen(false)}><X /></button></div>
             <div className="flex-1 overflow-y-auto p-4">{body}</div>
             <div className="grid grid-cols-2 gap-2 border-t p-3">
-              <button onClick={clearAll} className="btn-outline">Clear</button>
-              <button onClick={() => setOpen(false)} className="btn-primary">Show {total}</button>
+              <button onClick={clearAll} className="app-press btn-outline h-12">Clear all</button>
+              <button onClick={() => setOpen(false)} className="app-press btn-primary h-12">Show {total} products</button>
             </div>
           </div>
         </div>

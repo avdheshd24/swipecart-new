@@ -174,6 +174,14 @@ export default function CheckoutClient({ user, addresses, coupons, online }: {
           </Summary>
         </div>
       </div>
+      {/* Phone pay bar */}
+      <div className="h-24 lg:hidden" aria-hidden />
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-white px-4 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-[0_-4px_16px_rgba(0,0,0,.08)] lg:hidden">
+        <div className="leading-tight"><p className="text-lg font-bold">{q ? inr(q.total) : "…"}</p><p className="text-[11px] text-zinc-500">{pay === "COD" ? "Cash on delivery" : "Pay online"}</p></div>
+        <button onClick={submit} disabled={placing || !addr || adding || !q || q.errors.length > 0 || (deliv != null && !deliv.serviceable)} className="app-press btn ml-auto h-12 flex-1 bg-accent-500 text-zinc-900">
+          {placing ? <Loader2 className="size-5 animate-spin" /> : null}{pay === "COD" ? "Place order" : "Pay now"}
+        </button>
+      </div>
     </div>
   );
 }

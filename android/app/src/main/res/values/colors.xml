@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Swipecart brand: blue status bar matching the in-app header, white navigation bar -->
+    <color name="colorPrimary">#2255EE</color>
+    <color name="colorPrimaryDark">#2255EE</color>
+    <color name="colorAccent">#FFBB00</color>
+</resources>

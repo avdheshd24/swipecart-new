@@ -15,6 +15,8 @@ const config: CapacitorConfig = {
     errorPath: "index.html",
     allowNavigation: ["swipecart.in", "*.swipecart.in", "*.razorpay.com", "api.razorpay.com", "checkout.razorpay.com"],
   },
+  // "SwipecartApp" in the user agent lets the website know it runs inside the app (hides the "Install app" banner).
+  appendUserAgent: "SwipecartApp",
   android: { allowMixedContent: false },
   backgroundColor: "#ffffff",
 };

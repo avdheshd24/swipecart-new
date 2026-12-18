@@ -9,7 +9,7 @@ type MenuItem = { name: string; slug: string; children: { name: string; slug: st
 export default function Footer({ menu, pages, settings: s }: { menu: MenuItem[]; pages: { slug: string; title: string }[]; settings: PublicSettings }) {
   const social = [["Instagram", s.instagram], ["Facebook", s.facebook], ["YouTube", s.youtube]].filter(([, u]) => u);
   return (
-    <footer className="mt-16 bg-zinc-900 text-zinc-300">
+    <footer className="mt-16 hidden bg-zinc-900 text-zinc-300 lg:block print:hidden">
       <div className="border-b border-zinc-800">
         <ul className="container-x grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
           {[[Truck, "Free shipping", `On orders above ₹${s.freeShipAbove}`], [ShieldCheck, "Secure payments", s.codEnabled ? "UPI, cards, COD" : "UPI, cards, netbanking"], [RotateCcw, "Easy returns", `${s.returnDays}-day return on non-custom items`], [Headphones, "Support", s.supportHours]].map(([I, t, d]) => {

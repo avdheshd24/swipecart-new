@@ -13,7 +13,7 @@ export default function CompareBar() {
   useEffect(() => setMounted(true), []);
   if (!mounted || compare.length === 0 || path === "/compare" || path.startsWith("/admin") || path === "/checkout") return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/95 shadow-[0_-4px_20px_rgba(0,0,0,.08)] backdrop-blur">
+    <div className="fixed inset-x-0 bottom-[var(--bottom-offset)] z-30 border-t bg-white/95 shadow-[0_-4px_20px_rgba(0,0,0,.08)] backdrop-blur">
       <div className="container-x flex items-center gap-3 py-2.5">
         <span className="hidden text-sm font-semibold sm:block">Compare ({compare.length}/4)</span>
         <div className="flex flex-1 gap-2 overflow-x-auto">

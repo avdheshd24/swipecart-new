@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: Params) {
   };
 
   return (
-    <div className="container-x py-6">
+    <div className="container-x pb-6 lg:py-6">
       <JsonLd data={[productLd, breadcrumbLd(crumbs)]} />
       <Breadcrumbs items={crumbs.slice(0, -1)} />
       <ProductDetail p={{

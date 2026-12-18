@@ -73,6 +73,12 @@ export default function CartClient({ coupons }: { coupons: CouponInfo[] }) {
           </Summary>
         </div>
       </div>
+      {/* Phone checkout bar, above the tab bar */}
+      <div className="h-20 lg:hidden" aria-hidden />
+      <div className="fixed inset-x-0 bottom-[var(--bottom-offset)] z-30 flex items-center gap-3 border-t bg-white px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,.06)] lg:hidden">
+        <div className="leading-tight"><p className="text-lg font-bold">{q ? inr(q.total) : "…"}</p><p className="text-[11px] text-zinc-500">{cart.length} item{cart.length === 1 ? "" : "s"} · incl. taxes</p></div>
+        <Link href="/checkout" className="app-press btn ml-auto h-12 flex-1 bg-accent-500 text-zinc-900">Checkout</Link>
+      </div>
     </div>
   );
 }

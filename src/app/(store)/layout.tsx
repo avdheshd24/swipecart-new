@@ -4,6 +4,7 @@ import CartDrawer from "@/components/CartDrawer";
 import CompareBar from "@/components/CompareBar";
 import Analytics from "@/components/Analytics";
 import PwaRegister from "@/components/PwaRegister";
+import MobileTabBar from "@/components/app/MobileTabBar";
 import SettingsProvider from "@/components/SettingsProvider";
 import { db } from "@/lib/db";
 import { getPublicSettings } from "@/lib/settings";
@@ -23,8 +24,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[200] focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
         <JsonLd data={[organizationLd(settings), websiteLd()]} />
         <Header menu={menu} />
-        <main id="main" className="flex-1">{children}</main>
+        <main id="main" className="app-main flex-1">{children}</main>
         <Footer menu={menu} pages={pages} settings={settings} />
+        <MobileTabBar />
         <CartDrawer />
         <CompareBar />
         <Analytics />

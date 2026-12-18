@@ -117,11 +117,27 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
   // text size in container-width units: shrink as the text gets longer
   const fontCqw = Math.max(8, Math.min(30, 170 / Math.max(4, text.length))) * (photo ? 0.7 : 1);
 
+  // Phones: the bottom "Add to cart / Buy now" bar replaces the tab bar on this screen.
+  useEffect(() => {
+    const el = document.documentElement;
+    el.dataset.bottombar = "buy";
+    return () => { if (el.dataset.bottombar === "buy") delete el.dataset.bottombar; };
+  }, []);
+  const swipeX = useRef<number | null>(null);
+  const addNow = () => { const i = buildItem(); if (i) { addToCart(i); toast("Added to cart"); try { navigator.vibrate?.(12); } catch {} } };
+  const buyNow = () => { const i = buildItem(); if (i) { addToCart(i); setCartOpen(false); router.push("/checkout"); } };
+
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
       {/* Gallery + live preview */}
       <div className="lg:sticky lg:top-36 lg:self-start">
-        <div className="relative aspect-square overflow-hidden rounded-2xl border bg-zinc-100">
+        <div className="relative -mx-4 aspect-square overflow-hidden bg-white sm:mx-0 sm:rounded-2xl sm:border lg:bg-zinc-100"
+          onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (swipeX.current == null || gallery.length < 2) return;
+            const dx = e.changedTouches[0].clientX - swipeX.current; swipeX.current = null;
+            if (Math.abs(dx) > 40) setImgIdx((i) => (i + (dx < 0 ? 1 : -1) + gallery.length) % gallery.length);
+          }}>
           <Img src={gallery[imgIdx] ?? gallery[0]} alt={`${p.name}${color ? ` — ${color}` : ""}`} fit="contain" priority sizes="(min-width:1024px) 600px, 100vw" />
           {p.isNew && <span className="absolute left-3 top-3 rounded bg-emerald-700 px-2 py-0.5 text-xs font-bold uppercase text-white">New</span>}
           {plate && (
@@ -159,7 +175,12 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
           </div>
         </div>
         {gallery.length > 1 && (
-          <div className="mt-3 flex gap-2 overflow-x-auto">
+          <div className="mt-2 flex justify-center gap-1.5 lg:hidden" aria-hidden>
+            {gallery.map((g, i) => <span key={g + i} className={cn("h-1.5 rounded-full transition-all", i === imgIdx ? "w-5 bg-brand-600" : "w-1.5 bg-zinc-300")} />)}
+          </div>
+        )}
+        {gallery.length > 1 && (
+          <div className="mt-3 hidden gap-2 overflow-x-auto lg:flex">
             {gallery.map((g, i) => (
               <button key={g + i} aria-label={`Show image ${i + 1}`} onClick={() => setImgIdx(i)} className={cn("relative size-16 overflow-hidden rounded-lg border-2 bg-zinc-100", i === imgIdx ? "border-brand-600" : "border-transparent")}>
                 <Img src={g} alt="" sizes="128px" />
@@ -343,13 +364,14 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
             : <span className="text-sm text-emerald-700">In stock</span>)}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <button className="btn-dark py-3.5" onClick={() => { const i = buildItem(); if (i) { addToCart(i); toast("Added to cart"); } }}>
-            <ShoppingBag className="size-4" />Add to cart
-          </button>
-          <button className="btn-primary py-3.5" onClick={() => { const i = buildItem(); if (i) { addToCart(i); setCartOpen(false); router.push("/checkout"); } }}>
-            <Zap className="size-4" />Buy now
-          </button>
+        <div className="mt-4 hidden grid-cols-2 gap-3 lg:grid">
+          <button className="btn-dark py-3.5" onClick={addNow}><ShoppingBag className="size-4" />Add to cart</button>
+          <button className="btn-primary py-3.5" onClick={buyNow}><Zap className="size-4" />Buy now</button>
+        </div>
+        {/* Phone action bar */}
+        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t bg-white px-3 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-[0_-4px_16px_rgba(0,0,0,.08)] lg:hidden">
+          <button className="app-press btn h-12 border-2 border-brand-600 bg-white text-brand-700" onClick={addNow}><ShoppingBag className="size-4" />Add to cart</button>
+          <button className="app-press btn h-12 bg-accent-500 text-zinc-900" onClick={buyNow}><Zap className="size-4" />Buy now · {inr(unit * qty)}</button>
         </div>
         <div className="mt-3 flex gap-3">
           <WishlistButton productId={p.id} withLabel className="flex-1" />

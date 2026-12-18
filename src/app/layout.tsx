@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${SITE.name} — Personalised Gifts & Custom Apparel`, description: SITE.description, images: ["/og-image.jpg"] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   icons: { icon: [{ url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
@@ -24,6 +24,7 @@ export const viewport: Viewport = {
   themeColor: "#2255ee",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover", // draw under the notch / status bar like a native app (safe-area insets are padded)
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

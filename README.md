@@ -20,8 +20,14 @@ Lighthouse (production build, localhost): **Performance 90–100 · Accessibilit
 | Home | Product (name plate + charm) | My orders (demo account) |
 |---|---|---|
 | ![Home](docs/screenshots/home-top.jpg) | ![Product](docs/screenshots/pdp.jpg) | ![Orders](docs/screenshots/account-orders.jpg) |
-| **Admin dashboard** | **Category** | **Mobile** |
-| ![Admin](docs/screenshots/admin.jpg) | ![Category](docs/screenshots/category.jpg) | ![Mobile](docs/screenshots/home-mobile.jpg) |
+| **Admin dashboard** | **Category** | |
+| ![Admin](docs/screenshots/admin.jpg) | ![Category](docs/screenshots/category.jpg) | |
+
+**Phone (app-style UI — the same screens run inside the Android app)**
+
+| Home | Categories | Product | Filters | Account | Order tracking |
+|---|---|---|---|---|---|
+| ![](docs/screenshots/app-home.jpg) | ![](docs/screenshots/app-categories.jpg) | ![](docs/screenshots/app-product.jpg) | ![](docs/screenshots/app-filters.jpg) | ![](docs/screenshots/app-account.jpg) | ![](docs/screenshots/app-order.jpg) |
 
 ---
 
@@ -138,6 +144,16 @@ The admin is a **separate backend panel**. It has its own login at `/admin/login
 | **Newsletter** | Subscribers, CSV export |
 | **Pages & policies** | Edit About, Contact, FAQ, Shipping, Privacy and Terms, or add new pages, with a live preview. Footer links update automatically |
 | **Settings** | Announcement bar; shipping fee and free-shipping threshold; gift wrap fee; return days; turn COD and online payment on/off; COD fee, COD limit and COD-blocked pincodes; referral bonuses and wallet %; phone, WhatsApp, email, address and social links; GSTIN. **Changes are live immediately; no code changes needed** |
+
+### Mobile app experience
+On phones and tablets (below 1024 px) the store switches to a native-app shell, so the website, the PWA and the Android APK all feel like an app:
+- Bottom tab bar (Home · Categories · Customise · Cart · Account) with badges and haptic feedback
+- Blue app bar: logo + search + delivery pincode on Home; back button + screen title on inner screens
+- Full-screen **Search** (`/search`) with recent & popular searches; **Categories** screen (`/categories`) with a side rail
+- Product screen: full-width swipeable photos with dots and an **Add to cart / Buy now** bar fixed at the bottom; checkout and cart get the same fixed action bar
+- Filters, location and enquiry open as bottom sheets; screens slide in; skeleton loaders while loading
+- "Me" screen in Account: profile card, quick tiles (orders, wishlist, wallet, addresses), help & policies, WhatsApp / call
+- Safe-area (notch) support, no website footer, no text-selection or tap flashes; blue status bar in the Android app
 
 ### Images: any size, perfect fit
 Upload any image in the admin panel. It is auto-rotated, stripped of EXIF data and stored as WebP. On the site every image goes through `next/image`: each device downloads only the size its slot needs (AVIF/WebP), and `object-fit` makes the image fill its box without distortion. Customer photos are kept at print resolution.
