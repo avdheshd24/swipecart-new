@@ -58,6 +58,14 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
   const [custOn, setCustOn] = useState(p.customizable);
   const [text, setText] = useState("");
   const [font, setFont] = useState(cfg.text?.fonts?.[0] ?? "Poppins");
+  // The font-picker buttons show each font only once the page has loaded, so those font files
+  // never compete with the product photo while the page opens.
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    const on = () => setTimeout(() => setFontsReady(true), 300);
+    if (document.readyState === "complete") on(); else window.addEventListener("load", on, { once: true });
+    return () => window.removeEventListener("load", on);
+  }, []);
   const [textColor, setTextColor] = useState(cfg.text?.colors?.[0] ?? "#18181b");
   const [photo, setPhoto] = useState<string | null>(null);
   const [charm, setCharm] = useState<number | null>(null);
@@ -274,7 +282,7 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
                     {cfg.text.fonts && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {cfg.text.fonts.map((f) => (
-                          <button key={f} onClick={() => setFont(f)} style={{ fontFamily: `'${f}'` }} className={cn("rounded-lg border bg-white px-3 py-1.5 text-sm", font === f ? "border-violet-600 ring-2 ring-violet-200" : "border-zinc-200")}>{text.slice(0, 10) || "Aa Bb"}</button>
+                          <button key={f} type="button" onClick={() => setFont(f)} style={fontsReady || text ? { fontFamily: `'${f}'` } : undefined} className={cn("rounded-lg border bg-white px-3 py-1.5 text-sm", font === f ? "border-violet-600 ring-2 ring-violet-200" : "border-zinc-200")}>{text.slice(0, 10) || "Aa Bb"}</button>
                         ))}
                       </div>
                     )}

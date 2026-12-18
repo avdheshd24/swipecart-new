@@ -5,6 +5,7 @@ import CompareBar from "@/components/CompareBar";
 import Analytics from "@/components/Analytics";
 import PwaRegister from "@/components/PwaRegister";
 import MobileTabBar from "@/components/app/MobileTabBar";
+import NavProgress from "@/components/app/NavProgress";
 import SettingsProvider from "@/components/SettingsProvider";
 import { db } from "@/lib/db";
 import { getPublicSettings } from "@/lib/settings";
@@ -27,6 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <main id="main" className="app-main flex-1">{children}</main>
         <Footer menu={menu} pages={pages} settings={settings} />
         <MobileTabBar />
+        <NavProgress />
         <CartDrawer />
         <CompareBar />
         <Analytics />

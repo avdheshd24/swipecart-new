@@ -101,3 +101,4 @@ html { --bottom-offset: 0px; }
 
 /* Admin: grid/flex items may shrink below their content, so wide tables scroll inside their card instead of widening the page */
 .admin-main .grid > *, .admin-main .flex-1 { min-width: 0; }
+@keyframes nav-progress { from { transform: translateX(-100%); } to { transform: translateX(300%); } }

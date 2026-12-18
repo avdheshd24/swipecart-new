@@ -17,14 +17,24 @@ export default function CartClient({ coupons }: { coupons: CouponInfo[] }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const { q } = useQuote(mounted ? cart : [], coupon?.code ?? null);
-  if (!mounted) return <div className="container-x py-10"><div className="card h-64 animate-pulse" /></div>;
+  // The cart lives in this browser (localStorage), so its rows appear after the page starts. The heading
+  // is rendered on the server straight away, so the screen paints at once instead of waiting for JavaScript.
+  if (!mounted) return (
+    <div className="container-x py-8">
+      <h1 className="mb-6 text-2xl font-bold">Shopping cart</h1>
+      <div className="card h-64 animate-pulse" aria-busy="true" />
+    </div>
+  );
 
   if (!cart.length) return (
-    <div className="container-x flex flex-col items-center gap-4 py-24 text-center">
-      <ShoppingBag className="size-16 text-zinc-300" />
-      <h1 className="text-2xl font-bold">Your cart is empty</h1>
-      <p className="text-zinc-500">Looks like you haven&apos;t added anything yet.</p>
-      <Link href="/shop" className="btn-primary">Continue shopping</Link>
+    <div className="container-x py-8">
+      <h1 className="mb-6 text-2xl font-bold">Shopping cart</h1>
+      <div className="flex flex-col items-center gap-3 py-12 text-center">
+        <ShoppingBag className="size-16 text-zinc-300" />
+        <h2 className="text-lg font-semibold">Your cart is empty</h2>
+        <p className="text-sm text-zinc-500">Add something you love.</p>
+        <Link href="/shop" className="btn-primary">Continue shopping</Link>
+      </div>
     </div>
   );
 

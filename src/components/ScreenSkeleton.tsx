@@ -1,5 +1,9 @@
-/** Instant skeleton while the next screen loads — no blank page between taps. */
-export default function Loading() {
+/**
+ * Instant skeleton while the next screen loads — no blank page between taps.
+ * Used only by the server-rendered (dynamic) screens. Not at the store root: a loading boundary there
+ * also wraps the home page, whose content would then wait for JavaScript before it can paint.
+ */
+export default function ScreenSkeleton() {
   return (
     <div className="container-x py-4 lg:py-8" aria-busy="true" aria-label="Loading">
       <div className="skeleton mb-4 h-40 w-full lg:h-64" />

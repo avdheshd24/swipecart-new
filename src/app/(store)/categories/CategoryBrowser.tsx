@@ -30,7 +30,7 @@ export default function CategoryBrowser({ roots }: { roots: Root[] }) {
         {r && (
           <div className="p-3" role="tabpanel">
             <Link href={`/category/${r.slug}`} className="app-press relative block aspect-[2/1] overflow-hidden rounded-2xl bg-zinc-100">
-              <Img src={r.image} alt="" sizes="80vw" priority />
+              <Img src={r.image} alt="" sizes="80vw" priority quality={60} />
               <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-3 text-white">
                 <b className="text-lg leading-tight">{r.name}</b>
                 <span className="flex items-center text-xs text-white/90">Shop all <ChevronRight className="size-3.5" /></span>

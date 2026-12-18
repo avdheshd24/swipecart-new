@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // local images (incl. generated mockups such as /api/mockup/tshirt?c=ffffff) may carry a query string
     localPatterns: [{ pathname: "/**" }],
-    qualities: [70, 75],
+    qualities: [60, 70, 75],
     remotePatterns: [{ protocol: "https", hostname: "**" }],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1280, 1600, 1920],
