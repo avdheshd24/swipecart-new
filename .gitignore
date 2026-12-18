@@ -5,7 +5,7 @@ prisma/*.db
 prisma/*.db-journal
 next-env.d.ts
 *.tsbuildinfo
-uploads/
+/uploads/
 
 # local / build
 prisma/ci.db
