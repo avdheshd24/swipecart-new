@@ -20,7 +20,7 @@
     "android:open": "cap open android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "predev": "node scripts/ensure-env.mjs --db",
-    "prebuild": "node scripts/ensure-env.mjs",
+    "prebuild": "node scripts/ensure-env.mjs --db",
     "presetup": "node scripts/ensure-env.mjs"
   },
   "prisma": {

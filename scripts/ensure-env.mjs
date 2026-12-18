@@ -5,7 +5,7 @@
 // Plain Node: works on Windows, macOS and Linux.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { execSync } from "node:child_process";
+import { execSync, execFileSync } from "node:child_process";
 
 const REQUIRED = {
   DATABASE_URL: '"file:./dev.db"',
@@ -52,7 +52,9 @@ if (process.argv.includes("--db")) {
         console.warn("⚠ Could not apply migrations automatically. Run: npm run db:reset\n", String(e.stderr || e.message).slice(0, 400));
       }
       try {
-        const count = execSync(`node -e "const {PrismaClient}=require('@prisma/client');const d=new PrismaClient();d.product.count().then(n=>{console.log(n);return d.$disconnect()}).catch(()=>console.log(-1))"`, { stdio: "pipe" }).toString().trim();
+        // execFileSync (no shell), so "$disconnect" is not expanded by sh/bash on macOS and Linux
+        const code = "const {PrismaClient}=require('@prisma/client');const d=new PrismaClient();d.product.count().then(n=>{console.log(n);return d.$disconnect()}).catch(()=>console.log(-1))";
+        const count = execFileSync(process.execPath, ["-e", code], { stdio: "pipe" }).toString().trim();
         if (count === "0") {
           console.log("• The catalogue is empty — adding demo products, customers and orders…");
           execSync("npm run db:seed", { stdio: "inherit" });
