@@ -46,6 +46,11 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
   const [sizeErr, setSizeErr] = useState(false);
+  // Colour picked on a listing card arrives as ?color=… — open the page on that colour.
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("color");
+    if (want && colors.some((c) => c.name === want)) { setColor(want); setImgIdx(0); }
+  }, [colors]);
   const [showChart, setShowChart] = useState(false);
 
   // customization

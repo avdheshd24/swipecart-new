@@ -97,3 +97,4 @@ html { --bottom-offset: 0px; }
 }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @utility sheet-up { animation: sheet-up .25s cubic-bezier(.2,.8,.2,1); }
+@keyframes fade-in { from { opacity: .4; } to { opacity: 1; } }

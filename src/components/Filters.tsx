@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type Cat = { name: string; slug: string; count: number; children: { name: string; slug: string; count: number }[] };
 export type FacetProps = {
   colors: { name: string; hex: string }[]; sizes: string[]; brands: string[]; tags: string[];
-  categories: Cat[]; priceMax: number;
+  categories: Cat[]; subcategories: { name: string; slug: string; count: number }[]; priceMin: number; priceMax: number; hasCustom: boolean;
 };
 
 const LIST_KEYS = ["cats", "colors", "sizes", "brands", "tags"];
@@ -41,10 +41,17 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
       <Section title="Quick filters" open>
         <div className="flex flex-col gap-1.5">
           <Check label="✨ New arrivals" on={sp.get("new") === "1"} set={(v) => update("new", v ? "1" : null)} />
-          <Check label="🎨 Customisable" on={sp.get("custom") === "1"} set={(v) => update("custom", v ? "1" : null)} />
+          {(facets.hasCustom || sp.get("custom") === "1") && <Check label="🎨 Customisable" on={sp.get("custom") === "1"} set={(v) => update("custom", v ? "1" : null)} />}
           <Check label="In stock only" on={sp.get("instock") === "1"} set={(v) => update("instock", v ? "1" : null)} />
         </div>
       </Section>
+      {lockedCategory && facets.subcategories.length > 1 && (
+        <Section title="Type" open>
+          <div className="flex flex-col gap-1">
+            {facets.subcategories.map((c) => <Check key={c.slug} label={c.name} count={c.count} on={list("cats").includes(c.slug)} set={() => toggle("cats", c.slug)} />)}
+          </div>
+        </Section>
+      )}
       {!lockedCategory && facets.categories.length > 0 && (
         <Section title="Category" open>
           <div className="flex flex-col gap-1">
@@ -65,7 +72,8 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
         <PriceRange key={`${sp.get("min")}-${sp.get("max")}`} min={sp.get("min")} max={sp.get("max")} ceiling={facets.priceMax}
           apply={(a, b) => { const n = new URLSearchParams(sp.toString()); if (a) n.set("min", a); else n.delete("min"); if (b) n.set("max", b); else n.delete("max"); push(n); }} />
         <div className="mt-2 grid grid-cols-2 gap-1.5">
-          {[[0, 499], [500, 999], [1000, 1999], [2000, null]].map(([a, b]) => {
+          {/* only price bands that contain products here */}
+          {([[0, 499], [500, 999], [1000, 1999], [2000, null]] as [number, number | null][]).filter(([a, b]) => a <= facets.priceMax && (b == null || b >= facets.priceMin)).map(([a, b]) => {
             const on = sp.get("min") === String(a) && (sp.get("max") ?? "") === (b == null ? "" : String(b));
             return (
               <button key={a} onClick={() => { const n = new URLSearchParams(sp.toString()); if (on) { n.delete("min"); n.delete("max"); } else { n.set("min", String(a)); if (b != null) n.set("max", String(b)); else n.delete("max"); } push(n); }}
@@ -79,6 +87,7 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
       <Section title="Discount">
         {[10, 25, 40, 50].map((d) => <Radio key={d} name="disc" label={`${d}% or more`} on={sp.get("disc") === String(d)} set={() => update("disc", String(d))} />)}
       </Section>
+      {facets.colors.length > 1 && (
       <Section title="Colour" open>
         <div className="flex flex-wrap gap-2">
           {facets.colors.map((c) => (
@@ -87,6 +96,8 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
           ))}
         </div>
       </Section>
+      )}
+      {facets.sizes.length > 1 && (
       <Section title="Size" open>
         <div className="flex flex-wrap gap-1.5">
           {facets.sizes.map((s) => (
@@ -94,7 +105,8 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
           ))}
         </div>
       </Section>
-      {facets.tags.length > 0 && (
+      )}
+      {facets.tags.length > 1 && (
         <Section title="Occasion / theme">
           <div className="flex flex-wrap gap-1.5">
             {facets.tags.map((t) => <button key={t} aria-pressed={list("tags").includes(t)} onClick={() => toggle("tags", t)} className={cn("rounded-full border px-2.5 py-1 text-xs capitalize", list("tags").includes(t) ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 bg-white")}>{t.replace(/-/g, " ")}</button>)}

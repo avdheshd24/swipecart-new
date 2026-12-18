@@ -7,6 +7,7 @@ import { NEW_PRODUCT_DAYS } from "@/lib/config";
 import ProductCard from "@/components/ProductCard";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import BannerSlider from "@/components/BannerSlider";
+import CategoryStrip from "@/components/CategoryStrip";
 import Img from "@/components/Img";
 
 // Rebuilt in the background at most every 5 minutes (and immediately when admins edit content).
@@ -43,19 +44,8 @@ export default async function Home() {
       {plainBanners && <h1 className="sr-only">Swipecart — personalised wallets, bags & gifts with your name</h1>}
       {banners.length ? <div className="px-3 pt-3 lg:p-0"><div className="overflow-hidden rounded-2xl shadow-sm lg:rounded-none lg:shadow-none"><BannerSlider banners={banners} /></div></div> : <h1 className="container-x py-10 text-3xl font-bold">Personalised gifts with your name</h1>}
 
-      {/* Category circles, scrollable like an app */}
-      <section aria-label="Categories" className="mx-3 mt-3 rounded-2xl bg-white lg:mx-0 lg:mt-0 lg:rounded-none lg:border-b">
-        <ul className="container-x no-scrollbar flex gap-3 overflow-x-auto py-4 sm:gap-6 lg:py-5">
-          {circles.map((c) => (
-            <li key={c.id} className="shrink-0">
-              <Link href={`/category/${c.slug}`} className="app-press group flex w-[72px] flex-col items-center gap-1.5 text-center sm:w-24">
-                <span className="relative size-16 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-100 transition group-hover:ring-brand-600 sm:size-22"><Img src={c.image} alt="" sizes="96px" /></span>
-                <span className="text-[11px] font-semibold leading-tight text-zinc-800 sm:text-sm">{c.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Category circles — full width, swipeable */}
+      <CategoryStrip items={circles} />
 
       <section className="lg:bg-brand-50/60">
         <ul className="container-x no-scrollbar flex gap-3 overflow-x-auto py-3 text-sm lg:grid lg:grid-cols-4 lg:gap-4 lg:py-5">

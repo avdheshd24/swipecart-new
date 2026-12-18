@@ -22,7 +22,7 @@ export function parseFilters(sp: SP): ShopFilters {
 export default async function ShopView({ filters, basePath, sp, lockedCategory }: {
   filters: ShopFilters; basePath: string; sp: SP; lockedCategory?: boolean;
 }) {
-  const [res, f] = await Promise.all([searchProducts(filters), facets()]);
+  const [res, f] = await Promise.all([searchProducts(filters), facets(filters)]);
   const pageHref = (p: number) => {
     const q = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === "string") as [string, string][]);
     if (p > 1) q.set("page", String(p)); else q.delete("page");

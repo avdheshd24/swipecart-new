@@ -11,12 +11,21 @@ const newSince = () => new Date(Date.now() - NEW_PRODUCT_DAYS * 864e5);
 export const isNewProduct = (p: { isNew: boolean; createdAt: Date }) => p.isNew || p.createdAt > newSince();
 
 export function toCard(p: WithVariants): ProductCard {
-  const seen = new Map<string, string>();
-  for (const v of p.variants) if (v.color && v.colorHex && !seen.has(v.color)) seen.set(v.color, v.colorHex);
+  const seen = new Map<string, { name: string; hex: string; image: string | null }>();
+  for (const v of p.variants) {
+    if (!v.color || !v.colorHex) continue;
+    const img = v.image || (p.mockup ? productImage(p, v.colorHex) : null);
+    const prev = seen.get(v.color);
+    if (!prev) seen.set(v.color, { name: v.color, hex: v.colorHex, image: img });
+    else if (!prev.image && img) prev.image = img;
+  }
+  const colors = [...seen.values()];
+  // Open the card on the first colour that has its own photo, so photo and title always match.
+  const first = colors.find((c) => c.image) ?? null;
   return {
     id: p.id, slug: p.slug, name: p.name, price: p.price, mrp: p.mrp, brand: p.brand,
-    image: productImage(p), rating: p.rating, reviewCount: p.reviewCount, customizable: p.customizable,
-    colors: [...seen].map(([name, hex]) => ({ name, hex })), category: p.category?.name,
+    image: first?.image ?? productImage(p), rating: p.rating, reviewCount: p.reviewCount, customizable: p.customizable,
+    colors, defaultColor: first?.name ?? null, category: p.category?.name,
     isNew: isNewProduct(p), inStock: p.variants.some((v) => v.stock > 0), bestseller: p.soldCount >= 700,
   };
 }
@@ -35,7 +44,8 @@ async function categoryIds(slugs: string[]) {
   return cats.flatMap((c) => [c.id, ...c.children.map((x) => x.id)]);
 }
 
-export async function searchProducts(f: ShopFilters) {
+/** The "where am I" part of a listing (search text, category, occasion, customisable, new) — what the filter options are drawn from. */
+async function contextWhere(f: ShopFilters) {
   const and: Prisma.ProductWhereInput[] = [{ isActive: true }];
   if (f.q) {
     for (const w of f.q.trim().split(/\s+/).filter(Boolean).slice(0, 6))
@@ -44,11 +54,16 @@ export async function searchProducts(f: ShopFilters) {
   if (f.category) and.push({ categoryId: { in: await categoryIds([f.category]) } });
   if (f.categories?.length) and.push({ categoryId: { in: await categoryIds(f.categories) } });
   if (f.tags?.length) and.push({ OR: f.tags.map((t) => ({ tags: { contains: t } })) });
+  if (f.custom) and.push({ customizable: true });
+  if (f.isNew) and.push({ OR: [{ isNew: true }, { createdAt: { gt: newSince() } }] });
+  return and;
+}
+
+export async function searchProducts(f: ShopFilters) {
+  const and = await contextWhere(f);
   if (f.brands?.length) and.push({ brand: { in: f.brands } });
   if (f.min != null || f.max != null) and.push({ price: { gte: f.min ?? 0, lte: f.max ?? 10_000_000 } });
   if (f.rating) and.push({ rating: { gte: f.rating } });
-  if (f.custom) and.push({ customizable: true });
-  if (f.isNew) and.push({ OR: [{ isNew: true }, { createdAt: { gt: newSince() } }] });
   const vf: Prisma.VariantWhereInput = {};
   if (f.colors?.length) vf.color = { in: f.colors };
   if (f.sizes?.length) vf.size = { in: f.sizes };
@@ -83,11 +98,19 @@ export async function searchProducts(f: ShopFilters) {
 
 export type Facets = Awaited<ReturnType<typeof facets>>;
 
-/** Everything the filter sidebar can offer. */
-export async function facets() {
-  const [variants, products, cats] = await Promise.all([
-    db.variant.findMany({ where: { product: { isActive: true } }, select: { color: true, colorHex: true, size: true } }),
-    db.product.findMany({ where: { isActive: true }, select: { brand: true, tags: true, price: true, categoryId: true } }),
+/**
+ * Everything the filter sidebar can offer. Colours, sizes, brands, occasions and the price range come only
+ * from the products in the current context (category / search / occasion), so a wallet page shows wallet colours only.
+ */
+export async function facets(f: ShopFilters = {}) {
+  const ctx = { q: f.q, category: f.category, categories: f.categories, tags: f.tags, custom: f.custom, isNew: f.isNew };
+  const scope: Prisma.ProductWhereInput = { AND: await contextWhere(ctx) };
+  // Category counts ignore the category checkboxes themselves, so the other choices stay visible.
+  const catScope: Prisma.ProductWhereInput = { AND: await contextWhere({ ...ctx, categories: undefined }) };
+  const [variants, products, all, cats] = await Promise.all([
+    db.variant.findMany({ where: { product: scope }, select: { color: true, colorHex: true, size: true } }),
+    db.product.findMany({ where: scope, select: { brand: true, tags: true, price: true, customizable: true } }),
+    db.product.findMany({ where: catScope, select: { categoryId: true } }),
     db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true, slug: true, parentId: true } }),
   ]);
   const colors = new Map<string, string>();
@@ -101,7 +124,7 @@ export async function facets() {
   products.forEach((p) => p.tags.split(",").map((t) => t.trim()).filter(Boolean).forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
   const count = (id: string) => {
     const ids = [id, ...cats.filter((c) => c.parentId === id).map((c) => c.id)];
-    return products.filter((p) => ids.includes(p.categoryId)).length;
+    return all.filter((p) => ids.includes(p.categoryId)).length;
   };
   const order = ["XS", "S", "M", "L", "XL", "XXL"];
   return {
@@ -109,10 +132,18 @@ export async function facets() {
     sizes: [...sizes].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b)),
     brands: brands.sort(),
     tags: [...tagCount].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 16),
+    // Only categories that actually have products here (e.g. a search for "wallet" lists wallet categories only)
     categories: cats.filter((c) => !c.parentId).map((c) => ({
       name: c.name, slug: c.slug, count: count(c.id),
-      children: cats.filter((x) => x.parentId === c.id).map((x) => ({ name: x.name, slug: x.slug, count: count(x.id) })),
-    })),
+      children: cats.filter((x) => x.parentId === c.id).map((x) => ({ name: x.name, slug: x.slug, count: count(x.id) })).filter((x) => x.count > 0),
+    })).filter((c) => c.count > 0),
+    // On a category page: its own sub-categories (e.g. Wallets → Classic, Croco, Card holders…)
+    subcategories: f.category ? (() => {
+      const cur = cats.find((c) => c.slug === f.category);
+      return cur ? cats.filter((x) => x.parentId === cur.id).map((x) => ({ name: x.name, slug: x.slug, count: count(x.id) })).filter((x) => x.count > 0) : [];
+    })() : [],
+    priceMin: products.length ? Math.min(...products.map((p) => p.price)) : 0,
     priceMax: Math.max(0, ...products.map((p) => p.price)),
+    hasCustom: products.some((p) => p.customizable),
   };
 }

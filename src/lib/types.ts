@@ -37,7 +37,11 @@ export type CartItem = {
 export type ProductCard = {
   id: string; slug: string; name: string; price: number; mrp: number;
   image: string; rating: number; reviewCount: number; brand?: string | null;
-  customizable: boolean; colors: { name: string; hex: string }[]; category?: string;
+  customizable: boolean; category?: string;
+  /** image: photo of that colour (null → the product's main photo) */
+  colors: { name: string; hex: string; image?: string | null }[];
+  /** Colour shown first on the card (its photo is `image`) */
+  defaultColor?: string | null;
   isNew?: boolean; inStock?: boolean; bestseller?: boolean;
 };
 
