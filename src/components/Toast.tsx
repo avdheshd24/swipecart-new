@@ -17,7 +17,7 @@ export function Toaster() {
     return () => { push = null; };
   }, []);
   return (
-    <div className="pointer-events-none fixed bottom-[calc(var(--bottom-offset)+16px)] left-1/2 lg:bottom-24 z-[100] flex -translate-x-1/2 flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-[calc(var(--bottom-offset)+var(--extra-bar,0px)+16px)] left-1/2 lg:bottom-24 z-[100] flex -translate-x-1/2 flex-col gap-2">
       {items.map((t) => (
         <div key={t.id} className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-3 text-sm text-white shadow-xl">
           {t.type === "ok" ? <CheckCircle2 className="size-4 text-emerald-400" /> : <AlertCircle className="size-4 text-rose-400" />}

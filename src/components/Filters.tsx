@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
-import { SlidersHorizontal, X, ChevronDown, Loader2 } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
+import { SlidersHorizontal, X, ChevronDown, Loader2, ArrowUpDown, Check as CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Cat = { name: string; slug: string; count: number; children: { name: string; slug: string; count: number }[] };
@@ -10,6 +10,7 @@ export type FacetProps = {
   categories: Cat[]; subcategories: { name: string; slug: string; count: number }[]; priceMin: number; priceMax: number; hasCustom: boolean;
 };
 
+const SORTS = [["popular", "Popularity"], ["new", "Newest first"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"], ["rating", "Customer rating"], ["discount", "Biggest discount"]] as const;
 const LIST_KEYS = ["cats", "colors", "sizes", "brands", "tags"];
 const ALL_KEYS = [...LIST_KEYS, "min", "max", "rating", "custom", "instock", "disc", "new"];
 
@@ -18,7 +19,15 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
   const path = usePathname();
   const sp = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [pending, start] = useTransition();
+  const sort = sp.get("sort") ?? "popular";
+  // The bottom Sort|Filter bar adds height above the tab bar: push toasts/compare tray up by that much.
+  useEffect(() => {
+    if (mode !== "bar") return;
+    document.documentElement.style.setProperty("--extra-bar", "48px");
+    return () => { document.documentElement.style.removeProperty("--extra-bar"); };
+  }, [mode]);
   const list = (k: string) => sp.get(k)?.split(",").filter(Boolean) ?? [];
 
   const push = (n: URLSearchParams) => { n.delete("page"); start(() => router.push(`${path}${n.size ? `?${n}` : ""}`, { scroll: false })); };
@@ -125,25 +134,46 @@ export default function Filters({ facets, total, mode, lockedCategory }: { facet
   if (mode === "sidebar") return <aside aria-label="Filters" className="hidden lg:block">{body}</aside>;
   return (
     <>
-      <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-30 -mx-4 mb-3 flex items-center justify-between gap-3 border-b bg-white px-4 py-2 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
-        <p className="flex items-center gap-2 text-sm text-zinc-600">{pending && <Loader2 className="size-4 animate-spin" />}{total} products</p>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setOpen(true)} className="app-press btn-outline py-2 lg:hidden"><SlidersHorizontal className="size-4" />Filters{chips.length > 0 && ` (${chips.length})`}</button>
-          <label className="sr-only" htmlFor="sort">Sort by</label>
-          <select id="sort" value={sp.get("sort") ?? "popular"} onChange={(e) => update("sort", e.target.value)} className="input w-auto py-2">
-            <option value="popular">Popularity</option>
-            <option value="new">Newest first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-            <option value="rating">Customer rating</option>
-            <option value="discount">Biggest discount</option>
-          </select>
-        </div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="flex shrink-0 items-center gap-1.5 text-sm text-zinc-600">{pending && <Loader2 className="size-4 animate-spin" />}{total} products</p>
+        {/* Desktop sort; phones use the bottom bar */}
+        <label className="sr-only" htmlFor="sort">Sort by</label>
+        <select id="sort" value={sort} onChange={(e) => update("sort", e.target.value)} className="input hidden w-auto py-2 lg:block">
+          {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
       </div>
+
+      {/* Phones: app-style Sort | Filter bar fixed at the bottom, above the tab bar */}
+      <div className="fixed inset-x-0 bottom-[var(--bottom-offset)] z-30 grid grid-cols-2 divide-x border-t bg-white shadow-[0_-4px_16px_rgba(0,0,0,.06)] lg:hidden">
+        <button onClick={() => setSortOpen(true)} className="app-press flex h-12 items-center justify-center gap-2 text-sm font-semibold">
+          <ArrowUpDown className="size-4 text-brand-600" />
+          <span className="leading-tight text-left">Sort<span className="block max-w-[9rem] truncate text-[10px] font-medium text-zinc-500">{SORTS.find(([v]) => v === sort)?.[1]}</span></span>
+        </button>
+        <button onClick={() => setOpen(true)} className="app-press flex h-12 items-center justify-center gap-2 text-sm font-semibold">
+          <SlidersHorizontal className="size-4 text-brand-600" />Filter
+          {chips.length > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand-600 text-[10px] text-white">{chips.length}</span>}
+        </button>
+      </div>
+      {sortOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-label="Sort by">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSortOpen(false)} />
+          <div className="sheet-up absolute inset-x-0 bottom-0 rounded-t-3xl bg-white pb-[calc(env(safe-area-inset-bottom)+8px)]">
+            <span className="mx-auto mt-2 block h-1.5 w-10 rounded-full bg-zinc-300" aria-hidden />
+            <p className="border-b px-5 pb-3 pt-2 text-xs font-bold uppercase tracking-wide text-zinc-500">Sort by</p>
+            <ul>
+              {SORTS.map(([v, l]) => (
+                <li key={v}><button onClick={() => { update("sort", v); setSortOpen(false); }} className={cn("app-press flex w-full items-center justify-between px-5 py-3.5 text-left text-sm", v === sort && "font-semibold text-brand-700")}>
+                  {l}{v === sort && <CheckIcon className="size-4" />}
+                </button></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
       {chips.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          {chips.map((c) => <button key={c.label} onClick={c.remove} className="chip gap-1 capitalize">{c.label}<X className="size-3" /></button>)}
-          <button onClick={clearAll} className="text-xs font-semibold text-brand-700">Clear all</button>
+        <div className="no-scrollbar -mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          <button onClick={clearAll} className="shrink-0 text-xs font-semibold text-brand-700 sm:order-last">Clear all</button>
+          {chips.map((c) => <button key={c.label} onClick={c.remove} className="chip shrink-0 gap-1 capitalize">{c.label}<X className="size-3" /></button>)}
         </div>
       )}
       {open && (

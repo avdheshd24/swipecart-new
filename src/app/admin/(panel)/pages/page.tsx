@@ -17,7 +17,7 @@ export default async function PagesAdmin() {
         <Link href="/admin/pages/new" className="btn-primary"><Plus className="size-4" />New page</Link>
       </div>
       <div className="overflow-hidden rounded-2xl border bg-white">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-600"><tr><th className="p-3">Title</th><th className="p-3">URL</th><th className="p-3">Status</th><th className="p-3">Footer</th><th className="p-3">Updated</th><th className="p-3" /></tr></thead>
           <tbody>{pages.map((p) => (
             <tr key={p.slug} className="border-t">
@@ -32,7 +32,7 @@ export default async function PagesAdmin() {
               </div></td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

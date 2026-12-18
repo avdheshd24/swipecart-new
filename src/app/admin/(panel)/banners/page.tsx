@@ -14,9 +14,9 @@ export default async function Banners({ searchParams }: { searchParams: Promise<
         <h1 className="text-2xl font-bold">Home page banners</h1>
         <p className="mb-4 text-sm text-zinc-600">Upload any size — images are cropped to fit the slider on desktop and mobile. Recommended size 1600 × 400 (4:1). If your banner artwork already contains the text, untick “Show title over image”.</p>
         <div className="space-y-3">
-          {list.map((x) => (
+          {list.map((x, i) => (
             <div key={x.id} className="card overflow-hidden">
-              <div className="relative aspect-[4/1] bg-zinc-100"><Img src={x.image} alt={x.title} sizes="700px" /></div>
+              <div className="relative aspect-[4/1] bg-zinc-100"><Img src={x.image} alt={x.title} sizes="700px" priority={i === 0} /></div>
               <div className="flex items-center gap-3 p-3 text-sm">
                 <div className="flex-1"><p className="font-semibold">{x.title} {!x.isActive && <span className="text-xs text-zinc-400">(hidden)</span>}</p><p className="text-xs text-zinc-500">{x.subtitle} → {x.link}</p></div>
                 <a href={`?edit=${x.id}`} className="text-xs font-semibold">Edit</a>

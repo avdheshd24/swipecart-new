@@ -57,12 +57,12 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
             <p className="font-semibold">Top pages {date ? `on ${date}` : `· last ${days} days`}</p>
             {date && <Link href={q({ date: undefined })} className="text-xs font-semibold text-brand-700">Show whole range</Link>}
           </div>
-          <table className="w-full table-fixed text-sm">
+          <div className="overflow-x-auto"><table className="w-full table-fixed text-sm">
             <thead className="text-left text-xs text-zinc-500"><tr><th className="pb-2">Page</th><th className="w-20 pb-2 text-right">Visitors</th><th className="w-16 pb-2 text-right">Views</th></tr></thead>
             <tbody>{r.topPages.map((p) => (
               <tr key={p.key} className="border-t"><td className="max-w-0 truncate py-1.5 pr-2"><a href={p.key} target="_blank" title={p.key} className="hover:text-brand-700">{p.key}</a></td><td className="text-right">{p.visitors}</td><td className="text-right font-semibold">{p.count}</td></tr>
             ))}</tbody>
-          </table>
+          </table></div>
           {r.topPages.length === 0 && <p className="py-6 text-center text-sm text-zinc-500">No traffic recorded for this period.</p>}
         </div>
         <div className="space-y-6">

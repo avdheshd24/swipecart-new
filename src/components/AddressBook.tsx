@@ -12,9 +12,9 @@ export default function AddressBook({ list, defaults }: { list: Address[]; defau
   const [, start] = useTransition();
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Saved addresses</h1>
-        {!editing && <button onClick={() => setEditing("new")} className="btn-primary"><Plus className="size-4" />Add address</button>}
+        {!editing && <button onClick={() => setEditing("new")} className="btn-primary shrink-0 whitespace-nowrap px-4"><Plus className="size-4" />Add<span className="hidden sm:inline"> address</span></button>}
       </div>
       {editing && (
         <div className="card mb-6 p-5">

@@ -48,7 +48,7 @@ export default async function Dashboard() {
               <div className="flex h-40 w-full items-end">
                 <div title={`${days[i]}: ${inr(v)}`} className="w-full rounded-t bg-brand-500/80 transition group-hover:bg-brand-600" style={{ height: `${v ? Math.max(4, (v / max) * 100) : 1}%` }} />
               </div>
-              {v > 0 && <span className="pointer-events-none absolute -top-5 whitespace-nowrap text-[10px] font-semibold text-zinc-700">{inr(v)}</span>}
+              {v > 0 && <span className="pointer-events-none absolute -top-5 hidden whitespace-nowrap text-[10px] font-semibold text-zinc-700 md:block">{inr(v)}</span>}
               <span className="mt-1 text-[10px] text-zinc-500">{days[i].slice(8)}</span>
             </div>
           ))}
@@ -57,11 +57,11 @@ export default async function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-5">
           <div className="mb-3 flex justify-between"><p className="font-semibold">Recent orders</p><Link href="/admin/orders" className="text-sm text-brand-600">All →</Link></div>
-          <table className="w-full text-sm"><tbody>
+          <div className="overflow-x-auto"><table className="w-full text-sm"><tbody>
             {recent.map((o) => (
               <tr key={o.id} className="border-t"><td className="py-2"><Link href={`/admin/orders/${o.id}`} className="font-mono font-semibold hover:text-brand-600">{o.orderNumber}</Link><p className="text-xs text-zinc-500">{o.user.name} · {fmtDate(o.createdAt)}</p></td><td><StatusBadge status={o.status} /></td><td className="text-right font-semibold">{inr(o.total)}</td></tr>
             ))}
-          </tbody></table>
+          </tbody></table></div>
         </div>
         <div className="space-y-6">
           <div className="card p-5">

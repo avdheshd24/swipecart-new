@@ -16,14 +16,14 @@ export default async function Newsletter() {
         <a href="/admin/export/newsletter" className="btn-dark"><Download className="size-4" />Export CSV</a>
       </div>
       <div className="overflow-hidden rounded-2xl border bg-white">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-600"><tr><th className="p-3">Email</th><th className="p-3">Subscribed</th><th className="p-3" /></tr></thead>
           <tbody>{subs.map((s) => (
             <tr key={s.id} className="border-t"><td className="p-3">{s.email}</td><td className="p-3 text-zinc-600">{fmtDate(s.createdAt)}</td>
               <td className="p-3 text-right"><form action={deleteSubscriber.bind(null, s.id)}><button className="btn-ghost px-2 py-1 text-red-600" aria-label={`Remove ${s.email}`}><Trash2 className="size-4" /></button></form></td></tr>
           ))}
           {!subs.length && <tr><td colSpan={3} className="p-10 text-center text-zinc-500">No subscribers yet.</td></tr>}</tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

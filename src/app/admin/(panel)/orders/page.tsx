@@ -16,14 +16,29 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="mr-auto text-2xl font-bold">Orders & tracking</h1>
-        <form className="flex gap-2">{status && <input type="hidden" name="status" value={status} />}<input name="q" defaultValue={q} placeholder="Order #, name, phone, email, AWB" className="input" /></form>
-        <a href={`/admin/export/orders${status ? `?status=${status}` : ""}`} className="btn-outline">Export CSV</a>
+        <a href={`/admin/export/orders${status ? `?status=${status}` : ""}`} className="btn-outline shrink-0">Export CSV</a>
+        <form className="flex w-full gap-2 sm:w-auto">{status && <input type="hidden" name="status" value={status} />}<input name="q" defaultValue={q} placeholder="Order #, name, phone, email, AWB" className="input sm:w-72" /></form>
       </div>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
         <Link href="/admin/orders" className={`chip ${!status ? "border-zinc-900 bg-zinc-900 text-white" : ""}`}>All</Link>
         {ALL_STATUSES.map((s) => <Link key={s} href={`/admin/orders?status=${s}`} className={`chip ${status === s ? "border-zinc-900 bg-zinc-900 text-white" : ""}`}>{STATUS_LABEL[s]} ({cnt(s)})</Link>)}
       </div>
-      <div className="card overflow-x-auto">
+      {/* Phone: tappable order cards */}
+      <ul className="space-y-2 md:hidden">
+        {orders.map((o) => (
+          <li key={o.id}>
+            <Link href={`/admin/orders/${o.id}`} className="card block p-3 active:bg-zinc-50">
+              <div className="flex items-center justify-between gap-2"><span className="font-mono text-sm font-semibold">{o.orderNumber}</span><StatusBadge status={o.status} /></div>
+              <div className="mt-1.5 flex items-end justify-between gap-2 text-sm">
+                <span className="min-w-0"><span className="block truncate">{o.user.name}</span><span className="text-xs text-zinc-500">{fmtDate(o.createdAt, true)} · {o.items.reduce((a, b) => a + b.quantity, 0)} item(s){o.items.some((i) => i.customization) && " · ✨"}</span></span>
+                <span className="shrink-0 text-right"><b className="block">{inr(o.total)}</b><span className="text-[11px] text-zinc-500">{o.paymentMethod} · {o.paymentStatus.toLowerCase()}</span></span>
+              </div>
+            </Link>
+          </li>
+        ))}
+        {orders.length === 0 && <li className="card p-8 text-center text-sm text-zinc-500">No orders found.</li>}
+      </ul>
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-500"><tr><th className="p-3">Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
           <tbody>

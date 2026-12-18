@@ -10,10 +10,21 @@ const nextConfig: NextConfig = {
   images: {
     // Any uploaded/linked image is resized on the fly to fit the slot it is shown in.
     formats: ["image/avif", "image/webp"],
+    // local images (incl. generated mockups such as /api/mockup/tshirt?c=ffffff) may carry a query string
+    localPatterns: [{ pathname: "/**" }],
+    qualities: [70, 75],
     remotePatterns: [{ protocol: "https", hostname: "**" }],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1280, 1600, 1920],
     imageSizes: [48, 64, 96, 128, 200, 256, 320],
+  },
+  async redirects() {
+    return [
+      { source: "/new", destination: "/shop?new=1", permanent: false },
+      { source: "/customize", destination: "/shop?custom=1", permanent: false },
+      { source: "/customise", destination: "/shop?custom=1", permanent: false },
+      { source: "/account/wishlist", destination: "/wishlist", permanent: false },
+    ];
   },
   async headers() {
     return [

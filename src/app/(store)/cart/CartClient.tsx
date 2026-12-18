@@ -69,7 +69,7 @@ export default function CartClient({ coupons }: { coupons: CouponInfo[] }) {
         <div className="space-y-4 lg:sticky lg:top-36 lg:self-start">
           <CouponBox q={q} available={coupons} />
           <Summary q={q} mrpTotal={mrpTotal}>
-            <Link href="/checkout" className="btn-primary mt-4 w-full py-3">Proceed to checkout</Link>
+            <Link href="/checkout" className="btn-primary mt-4 hidden w-full py-3 lg:flex">Proceed to checkout</Link>
           </Summary>
         </div>
       </div>

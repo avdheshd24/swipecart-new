@@ -27,7 +27,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
         <form className="ml-auto"><input type="hidden" name="f" value={f} /><input name="q" defaultValue={q} placeholder="Search SKU or product" className="input py-1.5 text-sm" /></form>
       </div>
       <form action={updateStock} className="overflow-hidden rounded-2xl border bg-white">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-600"><tr><th className="p-3">Product</th><th className="p-3">SKU</th><th className="p-3">Colour / size</th><th className="w-32 p-3">Stock</th></tr></thead>
           <tbody>{variants.map((v) => (
             <tr key={v.id} className="border-t">
@@ -39,7 +39,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
           ))}
           {!variants.length && <tr><td colSpan={4} className="p-10 text-center text-zinc-500">Nothing here — stock levels look healthy 🎉</td></tr>}
           </tbody>
-        </table>
+        </table></div>
         {variants.length > 0 && <div className="sticky bottom-0 border-t bg-white p-3 text-right"><button className="btn-primary">Save stock</button></div>}
       </form>
     </div>

@@ -21,7 +21,7 @@ export default async function Wishlist() {
           <Link href="/shop" className="btn-primary">Explore products</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{items.map((w) => <ProductCard key={w.id} p={toCard(w.product)} />)}</div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{items.map((w, i) => <ProductCard key={w.id} p={toCard(w.product)} priority={i < 2} />)}</div>
       )}
     </div>
   );

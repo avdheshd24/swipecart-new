@@ -166,7 +166,7 @@ export default function CheckoutClient({ user, addresses, coupons, online }: {
           <Summary q={q} mrpTotal={mrpTotal}>
             {q?.errors.map((e) => <p key={e} className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800"><AlertTriangle className="size-4" />{e}</p>)}
             {err && <p className="mt-3 rounded-lg bg-rose-50 p-2 text-xs text-rose-700">{err}</p>}
-            <button onClick={submit} disabled={placing || !addr || adding || !q || q.errors.length > 0 || (deliv != null && !deliv.serviceable)} className="btn-primary mt-4 w-full py-3.5 text-base">
+            <button onClick={submit} disabled={placing || !addr || adding || !q || q.errors.length > 0 || (deliv != null && !deliv.serviceable)} className="btn-primary mt-4 hidden w-full py-3.5 text-base lg:flex">
               {placing ? <Loader2 className="size-5 animate-spin" /> : null}
               {pay === "COD" ? `Place order · ${q ? inr(q.total) : ""}` : `Pay ${q ? inr(q.total) : ""}`}
             </button>

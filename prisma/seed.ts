@@ -10,6 +10,8 @@ import { DEFAULT_PAGES } from "../src/lib/default-pages";
 const db = new PrismaClient();
 const P = (n: string) => `/images/demo/products/${n}.webp`;
 const C = (n: string) => `/images/demo/categories/${n}.webp`;
+/** Extra colour photos made from the product's own photo by scripts/recolor-demo.mjs */
+const G = (n: string) => `/images/demo/products/gen/${n}.webp`;
 const DAY = 864e5;
 
 const HEX: Record<string, string> = {
@@ -83,7 +85,7 @@ const ITEMS: Item[] = [
     desc: "Smooth matte wallet with a bold charm — choose from 64 designs including bikes, crowns, initials and zodiac.",
     highlights: ["Matte smooth finish", "6 colours available", "64 charm designs", "Gift box"], specs: WALLET_SPECS },
   { name: "Personalised Wallet – 6 Colour Collection", cat: "classic-wallets", price: 529, mrp: 1199,
-    colors: [["Green", P("wallet-six-green")], ["Red", null], ["Brown", null], ["Black", null]],
+    colors: [["Green", P("wallet-six-green")], ["Red", G("wallet-six-red")], ["Brown", G("wallet-six-brown")], ["Black", G("wallet-six-black")]],
     images: [P("wallet-six-collage")], custom: PLATE(), tags: "for-him,for-her,birthday",
     desc: "A colour for every personality. Unisex bi-fold wallet with your name and charm.",
     highlights: ["Unisex design", "Bright colour options", "Name + charm", "Gift-ready"], specs: WALLET_SPECS },
@@ -93,7 +95,7 @@ const ITEMS: Item[] = [
     desc: "The perfect anniversary gift — two names joined by a heart charm on a gold plate.",
     highlights: ["Interlocked hearts charm", "Two names on one plate", "Gift box", "Valentine's favourite"], specs: WALLET_SPECS },
   { name: "Premium Bi-fold Wallet with Name", cat: "classic-wallets", price: 699, mrp: 1599,
-    colors: [["Tan", P("wallet-premium-tan")], ["Black", null]], images: [P("wallet-premium-display"), P("trifold-collage")],
+    colors: [["Tan", P("wallet-premium-tan")], ["Black", G("wallet-premium-black")]], images: [P("wallet-premium-display"), P("trifold-collage")],
     custom: PLATE(), tags: "for-him,premium,corporate",
     desc: "Classic bi-fold with stitched edges and a signature name engraving. A gift that lasts for years.",
     highlights: ["Hand-stitched edges", "Engraved signature name", "Premium box", "1-year warranty"], specs: WALLET_SPECS },
@@ -114,12 +116,12 @@ const ITEMS: Item[] = [
     desc: "Premium sling with gold chain strap and a polished metal name plate.",
     highlights: ["Gold chain strap", "Premium leather finish", "Name + charm"], specs: { Material: "Premium vegan leather", Size: "23 × 17 × 7 cm" } },
   { name: "Ladies Long Wallet with Name", cat: "ladies-wallets", price: 699, mrp: 1599,
-    colors: [["Black", P("ladies-long-black")], ["Grey", P("ladies-long-grey")], ["Brown", null], ["Green", null]],
+    colors: [["Black", P("ladies-long-black")], ["Grey", P("ladies-long-grey")], ["Brown", G("ladies-long-brown")], ["Green", G("ladies-long-green")]],
     images: [P("ladies-long-collage"), P("ladies-long-inside")], custom: PLATE("Name on the wallet", 14), tags: "for-her,birthday",
     desc: "Long clutch wallet with 12 card slots, a phone pocket and a zip coin section — personalised with her name.",
     highlights: ["12 card slots + phone pocket", "Zip coin section", "Name + charm"], specs: { Material: "Vegan leather", Size: "19 × 10 cm" } },
   { name: "Ladies Multi-card Clutch with Name", cat: "ladies-wallets", price: 749, mrp: 1699,
-    colors: [["Brown", P("ladies-clutch-brown")], ["Red", null], ["Green", null], ["Black", null]],
+    colors: [["Brown", P("ladies-clutch-brown")], ["Red", G("ladies-clutch-red")], ["Green", G("ladies-clutch-green")], ["Black", G("ladies-clutch-black")]],
     images: [P("ladies-clutch-collage"), P("ladies-clutch-open")], custom: PLATE("Name on the clutch", 14), tags: "for-her,anniversary",
     desc: "Snap-button clutch with ID window and plenty of card slots.",
     highlights: ["ID window", "Snap closure", "Name + charm"], specs: { Material: "Vegan leather", Size: "19 × 10 cm" } },
@@ -129,7 +131,7 @@ const ITEMS: Item[] = [
     custom: ENGRAVE("Two names (e.g. Vinita ❤ Ashu)", 22), tags: "valentine,anniversary,for-her,for-him",
     desc: "Laser-cut acrylic heart keychain with both your names. A sweet everyday reminder.", highlights: ["Laser cut acrylic", "Two names", "Steel ring"], specs: { Material: "Acrylic + steel ring", Size: "6 × 4 cm" } },
   { name: "Personalised Leather Keychain with Name", cat: "keychains", price: 199, mrp: 399, featured: true,
-    colors: [["Tan", C("leather-keychains")], ["Brown", null], ["Black", null], ["Red", null], ["Blue", null]],
+    colors: [["Tan", C("leather-keychains")], ["Brown", G("leather-keychain-brown")], ["Black", G("leather-keychain-black")], ["Red", G("leather-keychain-red")], ["Blue", G("leather-keychain-blue")]],
     custom: ENGRAVE("Name on the keychain", 12), tags: "for-him,for-her,corporate,bestseller",
     desc: "Leather strap keychain with a metal name plate. Order in bulk for teams and events.", highlights: ["Leather strap", "Metal name plate", "Bulk pricing available"], specs: { Material: "Leather + metal", Size: "12 × 2.5 cm" } },
   { name: "Doctor Name Keychain (Caduceus)", cat: "doctor-gifts", price: 299, mrp: 599, images: [C("keychain-doctor")],
@@ -157,7 +159,7 @@ const ITEMS: Item[] = [
 
   // ───────────── Gifts ─────────────
   { name: "Personalised Passport Cover", cat: "passport-covers", price: 399, mrp: 899,
-    colors: [["Pink", C("passport-cover-pair")], ["Black", C("passport-cover-pair")], ["Green", C("passport-cover-green")]],
+    colors: [["Pink", G("passport-cover-pink")], ["Black", G("passport-cover-black")], ["Green", C("passport-cover-green")]],
     custom: PLATE("Name on the cover", 14), tags: "travel,for-her,for-him,couple",
     desc: "Travel in style — leather passport cover with name plate and a travel charm.", highlights: ["Fits all Indian passports", "Card & ticket slots", "Name + charm"], specs: { Material: "Vegan leather", Size: "14 × 10 cm" } },
   { name: "Gold Flake Pen with Name", cat: "pens-desk", price: 349, mrp: 699, images: [C("pen-gold-flake")],
@@ -173,7 +175,7 @@ const ITEMS: Item[] = [
   { name: "Heart Photo Locket", cat: "photo-gifts", price: 499, mrp: 999, images: [C("heart-locket")],
     custom: PHOTO("Initials", 6), tags: "valentine,for-her", desc: "Silver-tone heart locket with two tiny photos inside.", highlights: ["Two photos", "Silver-tone chain"], specs: { Material: "Alloy, anti-tarnish" } },
   { name: "Name Bracelet – Gold Finish", cat: "rakhi-bracelets", price: 449, mrp: 899, images: [C("bracelet-name")],
-    colors: [["Gold", C("bracelet-name")], ["Silver", null]], custom: ENGRAVE("Name on the bracelet", 10), tags: "rakhi,for-him,friendship",
+    colors: [["Gold", C("bracelet-name")], ["Silver", G("bracelet-silver")]], custom: ENGRAVE("Name on the bracelet", 10), tags: "rakhi,for-him,friendship",
     desc: "Engraved name bracelet with an adjustable chain. Perfect as a Rakhi or friendship band.", highlights: ["Adjustable chain", "Laser engraved"], specs: { Material: "Stainless steel, gold finish" } },
   { name: "Designer Rakhi with Name", cat: "rakhi-bracelets", price: 199, mrp: 399, images: [C("rakhi")],
     custom: ENGRAVE("Brother's name", 10), tags: "rakhi", desc: "Handcrafted designer rakhi with your brother's name.", highlights: ["Handcrafted", "Roli-chawal included"], specs: { Pack: "1 rakhi" } },

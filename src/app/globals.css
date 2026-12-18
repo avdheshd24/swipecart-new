@@ -79,7 +79,7 @@ html { --bottom-offset: 0px; }
   html[data-bottombar="tabs"] { --bottom-offset: calc(60px + env(safe-area-inset-bottom)); }
   html[data-bottombar="buy"] { --bottom-offset: calc(72px + env(safe-area-inset-bottom)); }
   body { overscroll-behavior-y: none; background: #f4f4f5; }
-  .app-main { padding-bottom: var(--bottom-offset); }
+  .app-main { padding-bottom: calc(var(--bottom-offset) + var(--extra-bar, 0px)); }
   /* Native feel: no text selection / callouts on controls, no grey tap flash */
   a, button, [role="tab"], label { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   img { -webkit-user-drag: none; -webkit-touch-callout: none; }
@@ -98,3 +98,6 @@ html { --bottom-offset: 0px; }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @utility sheet-up { animation: sheet-up .25s cubic-bezier(.2,.8,.2,1); }
 @keyframes fade-in { from { opacity: .4; } to { opacity: 1; } }
+
+/* Admin: grid/flex items may shrink below their content, so wide tables scroll inside their card instead of widening the page */
+.admin-main .grid > *, .admin-main .flex-1 { min-width: 0; }

@@ -13,12 +13,27 @@ export default async function Products({ searchParams }: { searchParams: Promise
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Products ({list.length})</h1>
-        <div className="flex gap-2">
-          <form><input name="q" defaultValue={q} placeholder="Search products" className="input" /></form>
-          <Link href="/admin/products/new" className="btn-primary"><Plus className="size-4" />Add product</Link>
-        </div>
+        <Link href="/admin/products/new" className="btn-primary shrink-0 sm:order-last"><Plus className="size-4" />Add product</Link>
+        <form className="w-full sm:ml-auto sm:w-64"><input name="q" defaultValue={q} placeholder="Search products" className="input" /></form>
       </div>
-      <div className="card overflow-x-auto">
+      {/* Phone: product cards */}
+      <ul className="space-y-2 md:hidden">
+        {list.map((p) => {
+          const stock = p.variants.reduce((a, v) => a + v.stock, 0);
+          return (
+            <li key={p.id} className="card flex items-center gap-3 p-2.5">
+              <Link href={`/admin/products/${p.id}`} className="relative block size-16 shrink-0 overflow-hidden rounded-lg bg-zinc-100"><Img src={productImage(p)} alt="" sizes="64px" /></Link>
+              <div className="min-w-0 flex-1">
+                <Link href={`/admin/products/${p.id}`} className="line-clamp-2 text-sm font-medium leading-snug">{p.name}</Link>
+                <p className="mt-0.5 text-xs text-zinc-500">{p.category.name} · <b className="text-zinc-800">{inr(p.price)}</b></p>
+                <p className="text-xs"><span className={stock === 0 ? "font-semibold text-rose-600" : stock < 20 ? "text-orange-600" : "text-zinc-500"}>Stock {stock}</span> · {p.isActive ? <span className="text-emerald-700">Active</span> : <span className="text-zinc-400">Hidden</span>}</p>
+              </div>
+              <ProductRowActions id={p.id} active={p.isActive} slug={p.slug} />
+            </li>
+          );
+        })}
+      </ul>
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-500"><tr><th className="p-3">Product</th><th>Category</th><th>Price</th><th>Variants</th><th>Stock</th><th>Status</th><th /></tr></thead>
           <tbody>

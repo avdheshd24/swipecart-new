@@ -8,7 +8,7 @@ import Price from "./Price";
 import WishlistButton from "./WishlistButton";
 import CompareButton from "./CompareButton";
 import Img from "./Img";
-import { cn, pct } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const MAX_SWATCHES = 6;
 
@@ -17,7 +17,6 @@ const MAX_SWATCHES = 6;
  * and opens the product page with that colour already selected.
  */
 export default function ProductCard({ p, priority }: { p: PC; priority?: boolean }) {
-  const off = pct(p.price, p.mrp);
   const [color, setColor] = useState<string | null>(p.defaultColor ?? null);
   const current = p.colors.find((c) => c.name === color);
   const image = current?.image ?? p.image;
@@ -29,11 +28,11 @@ export default function ProductCard({ p, priority }: { p: PC; priority?: boolean
       <Link href={href} className="app-press flex flex-1 flex-col">
         <div className="relative aspect-square overflow-hidden bg-zinc-100">
           <Img key={image} src={image} alt={title} priority={priority} sizes="(min-width:1280px) 300px, (min-width:768px) 30vw, 50vw" className="animate-[fade-in_.25s_ease] transition duration-300 group-hover:scale-105" />
+          {/* At most two badges so the photo stays visible (the discount is already next to the price) */}
           <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-            {p.isNew && <span className="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
-            {p.customizable && <span className="inline-flex items-center gap-1 rounded bg-violet-700 px-2 py-0.5 text-[10px] font-bold text-white"><Sparkles className="size-3" aria-hidden />Customise</span>}
-            {p.bestseller && <span className="rounded bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-950">Bestseller</span>}
-            {off >= 40 && <span className="rounded bg-brand-700 px-2 py-0.5 text-[10px] font-bold text-white">{off}% OFF</span>}
+            {p.isNew ? <span className="rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>
+              : p.bestseller && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">Bestseller</span>}
+            {p.customizable && <span className="inline-flex items-center gap-1 rounded bg-violet-700 px-1.5 py-0.5 text-[10px] font-bold text-white"><Sparkles className="size-3" aria-hidden />Customise</span>}
           </div>
           {p.inStock === false && <span className="absolute inset-x-0 bottom-0 bg-zinc-900/80 py-1 text-center text-xs font-semibold text-white">Out of stock</span>}
         </div>

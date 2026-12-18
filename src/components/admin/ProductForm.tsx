@@ -153,7 +153,7 @@ export default function ProductForm({ initial, categories, addOns }: { initial?:
               </select>
             </L>
             {p.mockup && (
-              <span className="relative block shrink-0 overflow-hidden mt-2 aspect-square w-32 rounded-lg border"><Img src={mockupURL(p.mockup, p.variants[0]?.colorHex)} alt="" sizes="(min-width:768px) 25vw, 50vw" /></span>
+              <span className="relative block shrink-0 overflow-hidden mt-2 aspect-square w-32 rounded-lg border"><Img src={mockupURL(p.mockup, p.variants[0]?.colorHex)} alt="" sizes="128px" priority /></span>
             )}
             <div className="mt-3"><ImageUploader value={p.images.filter(Boolean)} onChange={(v) => set("images", v)} label="Product photos (first = main when no mockup)" /></div>
           </Box>

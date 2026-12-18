@@ -42,9 +42,9 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
         <div className="space-y-6">
           <section className="overflow-hidden rounded-2xl border bg-white">
             <h2 className="border-b p-4 font-semibold">Orders</h2>
-            <table className="w-full text-sm"><tbody>{u.orders.map((o) => (
+            <div className="overflow-x-auto"><table className="w-full text-sm"><tbody>{u.orders.map((o) => (
               <tr key={o.id} className="border-t first:border-0"><td className="p-3"><Link href={`/admin/orders/${o.id}`} className="font-mono font-medium hover:text-brand-700">{o.orderNumber}</Link></td><td className="p-3 text-zinc-600">{fmtDate(o.createdAt)}</td><td className="p-3">{o.items.reduce((a, i) => a + i.quantity, 0)} items</td><td className="p-3"><span className="chip bg-zinc-100">{STATUS_LABEL[o.status] ?? o.status}</span></td><td className="p-3 text-right font-semibold">{inr(o.total)}</td></tr>
-            ))}{!u.orders.length && <tr><td className="p-6 text-center text-zinc-500">No orders yet.</td></tr>}</tbody></table>
+            ))}{!u.orders.length && <tr><td className="p-6 text-center text-zinc-500">No orders yet.</td></tr>}</tbody></table></div>
           </section>
           <section className="overflow-hidden rounded-2xl border bg-white">
             <h2 className="border-b p-4 font-semibold">Wallet history</h2>

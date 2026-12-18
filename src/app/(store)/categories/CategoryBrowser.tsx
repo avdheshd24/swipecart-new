@@ -21,7 +21,7 @@ export default function CategoryBrowser({ roots }: { roots: Root[] }) {
               <button role="tab" aria-selected={i === sel} onClick={() => setSel(i)}
                 className={cn("app-press relative flex w-full flex-col items-center gap-1.5 px-1.5 py-3 text-center text-xs font-semibold leading-tight", i === sel ? "bg-white text-brand-700" : "text-zinc-600")}>
                 {i === sel && <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand-600" aria-hidden />}
-                <span className="relative size-12 overflow-hidden rounded-full bg-white"><Img src={c.image} alt="" sizes="48px" /></span>
+                <span className="relative size-12 overflow-hidden rounded-full bg-white"><Img src={c.image} alt="" sizes="48px" quality={70} /></span>
                 {c.name}
               </button>
             </li>
@@ -41,7 +41,7 @@ export default function CategoryBrowser({ roots }: { roots: Root[] }) {
                 {r.children.map((c) => (
                   <li key={c.slug}>
                     <Link href={`/category/${c.slug}`} className="app-press flex flex-col items-center gap-1.5 text-center text-xs font-medium leading-tight">
-                      <span className="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-50"><Img src={c.image} alt="" sizes="30vw" /></span>
+                      <span className="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-50"><Img src={c.image} alt="" sizes="30vw" quality={70} /></span>
                       {c.name}
                     </Link>
                   </li>

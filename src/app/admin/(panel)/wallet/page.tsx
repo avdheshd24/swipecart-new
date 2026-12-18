@@ -36,7 +36,7 @@ export default async function WalletAdmin({ searchParams }: { searchParams: Prom
             <Link href="?" className={cn("chip", !type ? "bg-zinc-900 text-white" : "bg-white")}>All</Link>
             {Object.entries(TYPE).map(([k, l]) => <Link key={k} href={`?type=${k}`} className={cn("chip", type === k ? "bg-zinc-900 text-white" : "bg-white")}>{l}</Link>)}
           </div>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="bg-zinc-50 text-left text-xs uppercase text-zinc-600"><tr><th className="p-3">Date</th><th className="p-3">Customer</th><th className="p-3">Type</th><th className="p-3">Note</th><th className="p-3 text-right">Amount</th></tr></thead>
             <tbody>{txs.map((t) => (
               <tr key={t.id} className="border-t">
@@ -47,7 +47,7 @@ export default async function WalletAdmin({ searchParams }: { searchParams: Prom
                 <td className={cn("p-3 text-right font-semibold", t.amount > 0 ? "text-emerald-700" : "text-red-600")}>{t.amount > 0 ? "+" : ""}{inr(t.amount)}</td>
               </tr>
             ))}</tbody>
-          </table>
+          </table></div>
         </div>
         <div className="h-fit rounded-2xl border bg-white p-5">
           <p className="mb-3 font-semibold">Top referrers</p>

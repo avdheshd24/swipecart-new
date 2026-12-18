@@ -188,7 +188,7 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
           <div className="mt-3 hidden gap-2 overflow-x-auto lg:flex">
             {gallery.map((g, i) => (
               <button key={g + i} aria-label={`Show image ${i + 1}`} onClick={() => setImgIdx(i)} className={cn("relative size-16 overflow-hidden rounded-lg border-2 bg-zinc-100", i === imgIdx ? "border-brand-600" : "border-transparent")}>
-                <Img src={g} alt="" sizes="128px" />
+                <Img src={g} alt="" sizes="128px" quality={70} />
               </button>
             ))}
           </div>
@@ -383,7 +383,7 @@ export default function ProductDetail({ p: initial }: { p: PD }) {
           <CompareButton product={p.card} withLabel className="flex-1" />
         </div>
         <button onClick={() => setEnquire(true)} className="btn-ghost mt-2 w-full border border-dashed border-zinc-300 text-zinc-700">
-          <MessageSquare className="size-4" />Have a question or need bulk quantity? <span className="text-brand-700">Enquire now</span>
+          <MessageSquare className="size-4 shrink-0" /><span>Bulk order or a question? <span className="whitespace-nowrap text-brand-700">Enquire now</span></span>
         </button>
         {enquire && (
           <EnquiryModal onClose={() => setEnquire(false)} product={{ id: p.id, name: p.name }}
